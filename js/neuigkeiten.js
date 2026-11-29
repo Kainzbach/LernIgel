@@ -5,6 +5,14 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.5.4',
+    punkte: [
+      'Meine Daten ist neu geordnet: Karte „Mein Stand“ (sichern und laden) und Karte „Einstellungen“. Ein Tipp auf den Namen einer Einstellung zeigt eine Erklärung.',
+      'Der Igel in Meine Daten hat eine Überraschung. Wer ihn oft genug antippt, findet sie.',
+      'Die Schema-Hilfe wird nicht mehr nach 5 bearbeiteten Aufgaben freigeschaltet. Wer sie schon eingeschaltet hatte, behält sie.'
+    ]
+  },
+  {
     v: '1.5.3',
     punkte: ['Im Fenster „Neu seit Ihrem letzten Besuch“ fehlte die Version 1.4.1. Sie steht jetzt in der Liste.']
   },

@@ -80,7 +80,7 @@ const SP_MENU = {
   fach: ["Auf geht's zum Üben!", 'Gleich geht es los.'],
   bereich: ['Was üben wir heute?', 'Suchen Sie sich einen Bereich aus.'],
   liste: ['Welche Aufgabe nehmen wir?', 'Suchen Sie sich eine Aufgabe aus.'],
-  daten: ['Hier liegt Ihr Stand sicher.']
+  daten: ['Drück mich ganz oft!']
 };
 function igelMenuHtml() {
   const p0 = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -175,14 +175,39 @@ function applyImport(d) {
 }
 function showData() {
   showMenu(
-    `${backHash ? backLink(backHash, 'Zurück') : backLink('#/', 'Start')}<h2>Meine Daten</h2><p class="sub" style="margin:0;max-width:520px">Ihr Stand liegt nur in diesem Browser auf Ihrem Gerät. Sichern Sie ihn als Datei, um ihn auf einem anderen Gerät zu laden oder nach dem Löschen der Browserdaten wiederherzustellen.</p>
+    `${backHash ? backLink(backHash, 'Zurück') : backLink('#/', 'Start')}<h2>Meine Daten</h2><div class="dt">
+    <div class="dtc"><h3>Mein Stand</h3><p>Ihr Stand liegt nur in diesem Browser auf Ihrem Gerät. Sichern Sie ihn als Datei, um ihn auf einem anderen Gerät zu laden oder nach dem Löschen der Browserdaten wiederherzustellen.</p>
     <div class="databox"><button class="rand" id="btn-export">Stand sichern</button><label class="linkbtn" for="file-import">Stand laden …</label><input type="file" id="file-import" accept="application/json,.json" hidden></div>
-    <div class="setbox"><div class="setrow"><label for="sel-theme">Darstellung</label> <select id="sel-theme"><option value="auto">Automatisch (wie Ihr Gerät)</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
-    <div class="setrow setgap"><label><input type="checkbox" id="chk-help" ${settings.help ? 'checked' : ''} ${helpAvailable() ? '' : 'disabled'}> Schema-Hilfe in den Aufgaben anbieten</label></div>
-    <p class="sub" style="margin:4px 0 0;font-size:.85rem">${helpAvailable() ? 'Dann erscheint in jeder Tabelle der Knopf „Schema ausfüllen“. Er trägt die Bezeichnungen ein, Vorzeichen und Beträge rechnen Sie selbst.' : 'Wird nach ' + HELP_MIN + ' bearbeiteten Aufgaben freigeschaltet. Bisher: ' + doneCount() + '.'}</p></div>
-    <p class="datamsg" id="data-msg">${saveHint() ? 'Ihr Stand ist noch nicht gesichert.' : ''}</p>
-    <p class="sub" style="margin:0;font-size:.85rem">Laden ersetzt den Stand auf diesem Gerät.</p><p class="sub" style="margin:0;font-size:.8rem">LernIgel Version ${VERSION}</p>`,
+    <p class="datamsg" id="data-msg">${saveHint() ? 'Ihr Stand ist noch nicht gesichert.' : ''}</p><p class="dtn">Laden ersetzt den Stand auf diesem Gerät.</p></div>
+    <div class="dtc"><h3>Einstellungen</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-theme" aria-expanded="false">Darstellung</button><select id="sel-theme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div><p class="ex" id="ex-theme" hidden>Hell, Dunkel oder nach der Einstellung Ihres Geräts.</p></div></div></div>
+    <div class="dtc dtg" id="dt-term" ${settings.terminal ? '' : 'hidden'}><h3>Leos Terminal</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-help" aria-expanded="false">Schema-Hilfe</button><button type="button" class="sw${settings.help ? ' on' : ''}" id="sw-help" role="switch" aria-checked="${!!settings.help}" aria-label="Schema-Hilfe"></button></div><p class="ex" id="ex-help" hidden>Zeigt in jeder Tabelle der Handelskalkulation den Knopf „Schema ausfüllen“. Er trägt die Bezeichnungen des Schemas ein, Vorzeichen und Beträge rechnen Sie selbst. Nur sinnvoll, wenn Sie das Schema schon können.</p></div></div></div>
+    <p class="dtn">LernIgel Version ${VERSION}</p></div>`,
     true
+  );
+  // Igel: 5 Tipps in 3 Sekunden schalten Leos Terminal ein oder aus
+  let taps = [];
+  const igel = document.querySelector('#menu .igel-menu .mini');
+  if (igel) {
+    igel.style.cursor = 'pointer';
+    igel.addEventListener('click', () => {
+      const now = Date.now();
+      taps = taps.filter(t => now - t < 3000).concat(now);
+      if (taps.length >= 5) {
+        taps = [];
+        settings.terminal = !settings.terminal;
+        saveSettings();
+        $('dt-term').hidden = !settings.terminal;
+        const bub = document.querySelector('#menu .igel-menu .bubble');
+        if (bub) bub.textContent = settings.terminal ? 'Leos Terminal ist offen.' : 'Leos Terminal ist zu.';
+      }
+    });
+  }
+  $('menu').querySelectorAll('.nm[data-ex]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      const ex = $(btn.dataset.ex);
+      ex.hidden = !ex.hidden;
+      btn.setAttribute('aria-expanded', !ex.hidden);
+    })
   );
   $('sel-theme').value = settings.theme || 'auto';
   $('sel-theme').addEventListener('change', e => {
@@ -190,20 +215,21 @@ function showData() {
     saveSettings();
     applyTheme();
   });
-  $('chk-help').addEventListener('change', async e => {
-    const cb = e.target;
+  $('sw-help').addEventListener('click', async e => {
+    const sw = e.currentTarget;
+    const an = !settings.help;
     if (
-      cb.checked &&
+      an &&
       !(await ask(
         'Schema-Hilfe einschalten? Die Hilfe trägt die Bezeichnungen des Schemas für Sie ein. Schalten Sie sie nur ein, wenn Sie das Schema schon können. Sonst lernen Sie es damit nicht.',
         'Trotzdem einschalten'
       ))
-    ) {
-      cb.checked = false;
+    )
       return;
-    }
-    settings.help = cb.checked;
+    settings.help = an;
     saveSettings();
+    sw.classList.toggle('on', an);
+    sw.setAttribute('aria-checked', an);
   });
   $('btn-export').addEventListener('click', () => {
     saveDraft();

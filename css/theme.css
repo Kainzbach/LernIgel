@@ -1,0 +1,86 @@
+/* Einheitliches Farbthema (nach dem Vorbild der Lernen-Seiten). Hell: weiß/blau. Dunkel: schwarz/grün. Wird als letztes Stylesheet geladen. */
+:root {
+  --bg: #eaf3fc;
+  --card: #fff;
+  --ink: #14202e;
+  --muted: #566577;
+  --line: #cdd9ea;
+  --accent: #1f5fbf;
+  --accent-ink: #fff;
+  --neutral-bg: #eef3fb;
+}
+html:not([data-theme='dark']) .fr-bg {
+  background: linear-gradient(180deg, #c3dcf6 0%, #e3effb 24%, #f7fbff 52%, #e4eefb 100%);
+}
+html:not([data-theme='dark']) #gA stop:nth-child(1) { stop-color: #5aa8f0; }
+html:not([data-theme='dark']) #gA stop:nth-child(2) { stop-color: #1f5fbf; }
+html:not([data-theme='dark']) #gB stop:nth-child(1) { stop-color: #7fc0ff; }
+html:not([data-theme='dark']) #gB stop:nth-child(2) { stop-color: #2f7fe0; }
+html:not([data-theme='dark']) #gC stop:nth-child(1) { stop-color: #8fd0ff; }
+html:not([data-theme='dark']) #gC stop:nth-child(2) { stop-color: #5aa8f0; }
+html:not([data-theme='dark']) #gC stop:nth-child(3) { stop-color: #1f5fbf; }
+html:not([data-theme='dark']) #gD stop:nth-child(1) { stop-color: #bfe0ff; }
+html:not([data-theme='dark']) #gD stop:nth-child(2) { stop-color: #7fbfff; }
+html:not([data-theme='dark']) #gD stop:nth-child(3) { stop-color: #5aa8f0; }
+html:not([data-theme='dark']) .name .i { color: #1f5fbf; }
+
+/* Dunkel: schwarz und grün */
+html[data-theme='dark'] {
+  --bg: #05080a;
+  --card: #11171c;
+  --ink: #e8eef2;
+  --muted: #9fb0c0;
+  --line: #26402d;
+  --accent: #1a8f2c;
+  --accent-ink: #f2fff3;
+  --neutral-bg: rgba(255, 255, 255, 0.07);
+}
+html[data-theme='dark'] body.is-menu { background: #05080a; }
+html[data-theme='dark'] body.is-task { --bg: #070a0c; background: #070a0c; }
+html[data-theme='dark'] .fr-bg { background: linear-gradient(180deg, #05080a 0%, #0b1210 45%, #060a09 100%); }
+html[data-theme='dark'] .fr-bg::before {
+  background: radial-gradient(ellipse 50% 60% at 18% 0%, rgba(190, 215, 200, 0.2), rgba(190, 215, 200, 0) 70%),
+    radial-gradient(ellipse 45% 35% at 70% 85%, rgba(40, 190, 90, 0.22), rgba(0, 0, 0, 0) 72%);
+}
+html[data-theme='dark'] .spark { filter: drop-shadow(0 0 6px rgba(120, 255, 160, 0.7)); }
+html[data-theme='dark'] #gA stop:nth-child(1) { stop-color: #3ed05a; }
+html[data-theme='dark'] #gA stop:nth-child(2) { stop-color: #1a8f2c; }
+html[data-theme='dark'] #gB stop:nth-child(1) { stop-color: #6fe08a; }
+html[data-theme='dark'] #gB stop:nth-child(2) { stop-color: #1fa83a; }
+html[data-theme='dark'] #gC stop:nth-child(1) { stop-color: #4fe08a; }
+html[data-theme='dark'] #gC stop:nth-child(2) { stop-color: #2fb84a; }
+html[data-theme='dark'] #gC stop:nth-child(3) { stop-color: #138a2a; }
+html[data-theme='dark'] #gD stop:nth-child(1) { stop-color: #9bf0b0; }
+html[data-theme='dark'] #gD stop:nth-child(2) { stop-color: #5fdc7a; }
+html[data-theme='dark'] #gD stop:nth-child(3) { stop-color: #2fb84a; }
+html[data-theme='dark'] .waves path[stroke='#fff'] { stroke: #5fdc7a; stroke-opacity: 0.8; }
+html[data-theme='dark'] .menu .wm,
+html[data-theme='dark'] .menu h2,
+html[data-theme='dark'] .name .l { color: #3ed05a; }
+html[data-theme='dark'] .name .i { color: #8ff0a4; }
+html[data-theme='dark'] a { color: #6fe08a; }
+html[data-theme='dark'] .rand {
+  background: linear-gradient(180deg, #2fb84a, #107c10);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 16px rgba(60, 220, 100, 0.3);
+}
+html[data-theme='dark'] header {
+  background: #0b0f12;
+  border-bottom: 1px solid rgba(62, 208, 90, 0.4);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+html[data-theme='dark'] header .calc-toggle[aria-pressed='true'] { background: #3ed05a; color: #05140a; }
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .lock-note {
+  background: #11171c;
+  border: 1px solid #26402d;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+html[data-theme='dark'] .tasklist button {
+  background: #11171c;
+  border-color: #26402d;
+}
+html[data-theme='dark'] .tasklist button:hover { box-shadow: 0 10px 22px rgba(60, 220, 100, 0.25); }
+html[data-theme='dark'] .tile { border-color: rgba(62, 208, 90, 0.3); }
+html[data-theme='dark'] .igel-menu .bubble { border-color: #26402d; background: #11171c; }
+html[data-theme='dark'] .menu .linkbtn,
+html[data-theme='dark'] .md-btn { border-color: #26402d; background: rgba(17, 23, 28, 0.85); }

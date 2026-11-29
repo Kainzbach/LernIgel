@@ -23,9 +23,8 @@ try {
 } catch (e) {
   best = {};
 }
-const SET_KEY = 'ksk-lernigel-set',
-  HELP_MIN = 5;
-let settings = { help: false, theme: 'auto' };
+const SET_KEY = 'ksk-lernigel-set';
+let settings = { help: false, theme: 'auto', terminal: false };
 try {
   const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
   if (s && typeof s === 'object') settings = Object.assign(settings, s);
@@ -39,10 +38,8 @@ function applyTheme() {
 }
 applyTheme();
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
-// Schema-Hilfe: zählt nur Aufgaben der Handelskalkulation (Kostenarten haben kein Schema)
-const doneCount = () => Object.keys(best).filter(id => !/^ka-/.test(id)).length;
-const helpAvailable = () => doneCount() >= HELP_MIN;
-const helpOn = () => settings.help && helpAvailable();
+// Schema-Hilfe: Schalter in Leos Terminal (Meine Daten), gilt für die Handelskalkulation
+const helpOn = () => !!settings.help;
 function saveSettings() {
   try {
     localStorage.setItem(SET_KEY, JSON.stringify(settings));

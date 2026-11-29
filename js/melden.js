@@ -142,6 +142,7 @@ function melZeilen() {
   z.push({ t: 'Aufgabe: ' + c.aufgabe + ' · Status: ' + c.status });
   z.push({ t: 'Fenster: ' + innerWidth + ' × ' + innerHeight + ' · ' + (dark ? 'Dunkel' : 'Hell') });
   z.push({ t: 'Betriebssystem: ' + melBetriebssystem(ua) });
+  z.push({ t: 'Schema-Hilfe: ' + (settings.help ? 'an' : 'aus') });
   if (c.aufgabe !== '–') z.push({ t: 'Eingaben: ' + (c.eingaben ? (c.eingaben.indexOf('\n') >= 0 ? '\n' : '') + c.eingaben : 'keine') });
   z.push({ t: 'Adresse: ' + c.hash });
   if (lv === 'standard') return z.concat([browser]);

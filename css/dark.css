@@ -202,17 +202,6 @@ html[data-theme='dark'] .tasklist .st.draft {
   color: #8fbfff;
 }
 /* Meine Daten */
-html[data-theme='dark'] .setbox {
-  background: rgba(27, 32, 40, 0.78);
-}
-html[data-theme='dark'] .setbox label {
-  color: #58c8e8;
-}
-html[data-theme='dark'] .setbox select {
-  background: #1b2028;
-  color: #e6f0f5;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
 html[data-theme='dark'] .datamsg {
   color: #58c8e8;
 }

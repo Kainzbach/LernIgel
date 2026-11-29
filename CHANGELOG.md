@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.5.4 (2026-11-29)
+
+- Meine Daten neu geordnet: Karte „Mein Stand“ (Erklärung, Stand sichern, Stand laden, Status), Karte „Einstellungen“ als Liste (Darstellung). Ein Tipp auf den Namen einer Einstellung klappt eine Erklärung auf
+- Der Igel in Meine Daten sagt „Drück mich ganz oft!“. 5 Tipps innerhalb von 3 Sekunden blenden die Karte „Leos Terminal“ ein oder aus (wird gespeichert). Darin liegt die Schema-Hilfe als Schalter mit Erklärung
+- Die Schema-Hilfe wird nicht mehr nach 5 bearbeiteten Aufgaben freigeschaltet. Der Schalter ist unabhängig von der Karte gespeichert: Wer die Schema-Hilfe an hatte, behält sie, auch wenn Leos Terminal ausgeblendet ist
+- Melden: Die Angaben (Stufe Standard) nennen „Schema-Hilfe: an/aus“
+
 ## 1.5.3 (2026-11-29)
 
 - Neuigkeiten-Fenster: Der Eintrag für Version 1.4.1 fehlte und ist ergänzt. Wer von 1.4.0 oder früher kommt, sieht ihn jetzt
