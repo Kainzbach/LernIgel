@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.3 (2026-11-29)
+
+- Neuigkeiten-Fenster: Der Eintrag für Version 1.4.1 fehlte und ist ergänzt. Wer von 1.4.0 oder früher kommt, sieht ihn jetzt
+- Intern: Neue Datei `check-news.js`. Beim Bauen (`node build.js`) wird geprüft, dass jede Version ab 1.2.0 aus dem Changelog auch im Neuigkeiten-Fenster steht. Fehlt eine, bricht der Build ab
+
 ## 1.5.2 (2026-11-28)
 
 - Lernen › Einführung: Deutlich mehr Theorie: Ziel der Kalkulation, die vier Stufen mit allen Zeilen, Lesen der Tabelle (Zeichen, Prozentspalten, Vertreterprovision), die drei Richtungen als Karten mit Gegeben/Gesucht und Knopf zum Schema, Tabelle mit Signalwörtern

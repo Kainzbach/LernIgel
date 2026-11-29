@@ -5,6 +5,10 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.5.3',
+    punkte: ['Im Fenster „Neu seit Ihrem letzten Besuch“ fehlte die Version 1.4.1. Sie steht jetzt in der Liste.']
+  },
+  {
     v: '1.5.2',
     punkte: [
       'Die Einführung unter „Lernen“ erklärt jetzt ausführlicher: die vier Stufen mit allen Zeilen, wie man die Tabelle liest und die drei Richtungen (Vorwärts, Rückwärts, Differenz) mit Signalwörtern.',
@@ -27,6 +31,13 @@ const NEUES = [
       'Die Kennzahlen (z. B. Kalkulationszuschlag, Handelsspanne) sind erklärt mit Formel, Beispielen und Probe.',
       'Das Formelblatt gibt es als PDF zum Ansehen, Drucken und Speichern, in Hell und Dunkel.',
       'Die Kennzahlen im Üben sind jetzt alphabetisch sortiert.'
+    ]
+  },
+  {
+    v: '1.4.1',
+    punkte: [
+      'Melden: Bei Kostenarten stehen in den Eingaben nur noch die beantworteten Beispiele (statt zehn Einträgen mit Strichen).',
+      'Melden: Die Browser-Zeile steht jetzt als letzte Angabe, weil sie die längste ist.'
     ]
   },
   {
