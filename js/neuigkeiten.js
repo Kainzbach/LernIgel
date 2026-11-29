@@ -5,6 +5,15 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.5.5',
+    punkte: [
+      'Lernen › Schema: Die Tabelle zeigt zuerst das Schema ohne Zahlen. Mit „Beispiel 1“ oder „Beispiel 2“ füllt sie sich, und der Aufgabentext steht darüber. Die Tabelle unter den Beispielen entfällt.',
+      'Die Vertreterprovision hat jetzt in jedem Beispiel eine Zeile mit Erklärung. Die Ergebniszeile (LVP, LEP, Gewinn) ist fest farbig hervorgehoben und gut lesbar.',
+      'Die Überschriften der Seiten sind größer. Auf den Lernen-Kacheln steht „Lernen“ klein darunter.',
+      'Am großen Bildschirm ist der Igel größer, und das Antippen in „Meine Daten“ funktioniert auch dort.'
+    ]
+  },
+  {
     v: '1.5.4',
     punkte: [
       'Meine Daten ist neu geordnet: Karte „Mein Stand“ (sichern und laden) und Karte „Einstellungen“. Ein Tipp auf den Namen einer Einstellung zeigt eine Erklärung.',

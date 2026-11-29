@@ -5,7 +5,9 @@
    ===================================================================== */
 const lnBase = () => HKB + '/lernen';
 const LN_PDF = { hell: 'assets/formelblatt-hell.pdf', dunkel: 'assets/formelblatt-dunkel.pdf' };
-const lnState = { form: 'vorwaerts', bsp: { vorwaerts: 0, rueckwaerts: 0, differenz: 0 }, bspOpen: {}, kzBsp: {}, kz: '', card: '' };
+const lnState = { form: 'vorwaerts', bsp: { vorwaerts: -1, rueckwaerts: -1, differenz: -1 }, kzBsp: {}, kz: '', card: '' };
+// Hervorgehobene Ergebniszeile je Form
+const LN_HL = { vorwaerts: 'LVP', rueckwaerts: 'LEP', differenz: 'G' };
 
 const LN_NAME = {
   LEP: 'Listeneinkaufspreis', LR: 'Liefererrabatt', ZEP: 'Zieleinkaufspreis', LS: 'Liefererskonto',
@@ -83,6 +85,33 @@ function lnWie(k, d, c, u) {
   };
   return r[k]();
 }
+
+/* Erklärungen ohne Zahlen (Schema ohne Beispiel, oder Vertreterprovision ohne Wert im Beispiel) */
+const LN_WIE_V = {
+  LEP: 'Steht in der Aufgabe.', LR: 'LR = Prozentsatz von LEP.', ZEP: 'ZEP = LEP − LR.', LS: 'LS = Prozentsatz von ZEP.',
+  BEP: 'BEP = ZEP − LS.', BZK: 'Steht als Eurobetrag in der Aufgabe.', BP: 'BP = BEP + BZK.',
+  HK: 'HK = Handlungskostenzuschlag (in Prozent) von BP. Kommen keine Bezugskosten vor: von BEP.',
+  SKP: 'SKP = BP + HK (ohne Bezugskosten: BEP + HK).', G: 'G = Gewinnzuschlag (in Prozent) von SKP.',
+  BVP: 'BVP = SKP + G.', KS: 'KS = Prozentsatz von ZVP.', VP: 'VP = Prozentsatz von ZVP.',
+  ZVP: 'ZVP = BVP ÷ (1 − Prozentsatz von KS und VP). Beispiel: 2 % Skonto → BVP ÷ 0,98.',
+  KR: 'KR = Prozentsatz von LVP.', LVP: 'LVP = ZVP ÷ (1 − Kundenrabatt in Prozent). Beispiel: 10 % → ZVP ÷ 0,90.'
+};
+const LN_WIE_R = {
+  LVP: 'Steht in der Aufgabe.', KR: 'KR = Prozentsatz von LVP.', ZVP: 'ZVP = LVP − KR.', KS: 'KS = Prozentsatz von ZVP.',
+  VP: 'VP = Prozentsatz von ZVP.', BVP: 'BVP = ZVP − KS (− VP, wenn sie vorkommt).',
+  SKP: 'SKP = BVP ÷ (1 + Gewinnzuschlag in Prozent).', G: 'G = BVP − SKP.', HK: 'HK = SKP − BP (ohne Bezugskosten: SKP − BEP).',
+  BP: 'BP = SKP ÷ (1 + Handlungskostenzuschlag in Prozent).',
+  BEP: 'BEP = BP − BZK. Kommen keine Bezugskosten vor: BEP = SKP ÷ (1 + Handlungskostenzuschlag in Prozent).',
+  BZK: 'Steht als Eurobetrag in der Aufgabe.', ZEP: 'ZEP = BEP ÷ (1 − Skonto in Prozent).', LS: 'LS = ZEP − BEP.',
+  LEP: 'LEP = ZEP ÷ (1 − Rabatt in Prozent).', LR: 'LR = LEP − ZEP.'
+};
+const LN_WORAUF_G = {
+  ZEP: 'Der ZEP ist der LEP minus Rabatt. Für das Skonto wird er zum neuen Ausgangswert (100 %).',
+  BEP: 'Der BEP ist der ZEP minus Skonto. Ohne Bezugskosten ist er danach der Ausgangswert für die Handlungskosten (100 %).',
+  SKP: 'Der SKP ist 100 % plus Handlungskostenzuschlag. Für den Gewinn wird er zum neuen Ausgangswert (100 %).',
+  BVP: 'Der BVP ist der SKP plus Gewinn. Für Skonto und Provision ist der ZVP 100 %, der BVP ist 100 % minus diese Prozentsätze.',
+  ZVP: 'Der ZVP ist 100 % (Basis für Skonto und Provision) und zugleich 100 % minus Kundenrabatt des LVP.'
+};
 /* „Worauf bezieht sich der Prozentsatz?“ */
 function lnWorauf(k, c, form) {
   const sk = (c.ks || 0) + (c.vp || 0);
@@ -196,45 +225,51 @@ function lnSign(form, k) {
 }
 const lnSc = s => (s === '=' ? 'e' : s === '+' ? 'p' : 'm');
 const lnSg = s => `<span class="ln-sg ${s === '=' ? 'e' : s === '+' ? 'p' : 'm'}" aria-hidden="true">${s}</span>`;
+function lnBlank(form) {
+  return Object.assign({}, LN_BSP[form][0], { blank: true });
+}
+const lnCur = form => (lnState.bsp[form] >= 0 ? LN_BSP[form][lnState.bsp[form]] : lnBlank(form));
+// Zeilen: die des Beispiels, die Vertreterprovision steht immer hinter KS (auch ohne Wert)
+const lnKeys = b => (b.keys.includes('VP') || !b.keys.includes('KS') ? b.keys : b.keys.flatMap(k => (k === 'KS' ? ['KS', 'VP'] : [k])));
 function lnInfo(b, k) {
   const d = lnDirOf(b.form, k);
-  return (
-    `<b>Was ist das?</b>${esc(k === 'G' && b.form === 'differenz' ? 'Der Gewinn: das, was vom Verkaufspreis nach allen Kosten übrig bleibt.' : LN_WAS[k])}` +
-    `<b>Wie entsteht der Wert?</b>${esc(lnWie(k, d, b.c, b.u))}` +
-    `<b>Worauf bezieht sich der Prozentsatz?</b>${esc(lnWorauf(k, b.c, b.form))}`
-  );
+  const ohne = b.blank || (k === 'VP' && !b.keys.includes('VP'));
+  const was = k === 'G' && b.form === 'differenz' ? 'Der Gewinn: das, was vom Verkaufspreis nach allen Kosten übrig bleibt.' : LN_WAS[k];
+  const wie = ohne ? (d === 'r' ? LN_WIE_R[k] : b.form === 'differenz' && k === 'G' ? 'G = BVP − SKP.' : LN_WIE_V[k]) : lnWie(k, d, b.c, b.u);
+  const worauf = ohne && LN_WORAUF_G[k] ? LN_WORAUF_G[k] : lnWorauf(k, b.blank ? {} : b.c, b.form);
+  return `<b>Was ist das?</b>${esc(was)}<b>Wie entsteht der Wert?</b>${esc(wie)}<b>Worauf bezieht sich der Prozentsatz?</b>${esc(worauf)}`;
 }
 function lnRows(b) {
-  const task = { pct: b.pct };
-  return b.keys.map(k => {
-    const pcs = placement(pctOf(task, k), 'basis');
+  const base = b.blank ? LN_BSP[b.form][0] : b;
+  return lnKeys(b).map(k => {
+    const da = !b.blank && b.keys.includes(k);
+    const pcs = da || (b.blank && base.keys.includes(k)) ? placement(pctOf({ pct: (b.blank ? base : b).pct }, k), 'basis') : [];
+    const sh = x => (x == null ? '' : b.blank ? (fmtPct(x) === '100' ? '100' : '') : fmtPct(x));
     const d = lnDirOf(b.form, k);
     return {
       k,
       sign: lnSign(b.form, k),
       name: LN_NAME[k],
       sum: SCH[k].sign === '=',
-      p1: pcs[0] != null ? fmtPct(pcs[0]) : '',
-      p2: pcs[1] != null ? fmtPct(pcs[1]) : '',
-      amt: fmt(b.u[k]),
+      hl: LN_HL[b.form] === k,
+      vp: k === 'VP',
+      p1: sh(pcs[0]),
+      p2: sh(pcs[1]),
+      amt: da ? fmt(b.u[k]) : '',
       dir: b.form === 'differenz' ? (k === 'G' ? 'g' : d) : '',
       info: lnInfo(b, k)
     };
   });
 }
 const lnDirTxt = { v: '<span class="up">↓ von oben</span>', r: '<span class="dn">↑ von unten</span>', g: '<b>= BVP − SKP</b>' };
-function lnVpZeile(b) {
-  // Vertreterprovision gibt es nur in manchen Aufgaben. Kommt sie im Beispiel nicht vor, steht sie als Hinweis zwischen KS und ZVP.
-  return !b.keys.includes('VP') && b.keys.includes('ZVP');
-}
+const LN_VPNOTE = 'nur angeben, wenn sie vorkommt';
 function lnTable(b, hover) {
   const rows = lnRows(b);
   const diff = b.form === 'differenz';
   let h = `<table class="ln-t"><thead><tr><th class="vz">VZ</th><th class="l">Bezeichnung</th><th class="l">Abk.</th><th>%</th><th>%</th><th>Betrag in €</th>${diff ? '<th class="l">Gerechnet</th>' : ''}</tr></thead><tbody>`;
   rows.forEach(r => {
-    h += `<tr${hover ? ` tabindex="0" data-k="${r.k}"` : ''} class="s-${lnSc(r.sign)}${r.sum ? ' sum' : ''}${r.dir === 'g' ? ' hl' : ''}"><td class="vz">${lnSg(r.sign)}</td><td class="l">${r.name}</td><td class="ab">${r.k}</td><td>${r.p1}</td><td>${r.p2}</td><td class="am">${r.amt}</td>${diff ? `<td class="w">${lnDirTxt[r.dir]}</td>` : ''}</tr>`;
-    if (r.k === 'KS' && lnVpZeile(b))
-      h += `<tr class="opt s-${lnSc(lnSign(b.form, 'VP'))}"><td class="vz">${lnSg(lnSign(b.form, 'VP'))}</td><td class="l">Vertreterprovision <small>(nur angeben, wenn sie vorkommt)</small></td><td class="ab">VP</td><td></td><td></td><td></td>${diff ? '<td></td>' : ''}</tr>`;
+    const opt = r.vp && !r.amt;
+    h += `<tr${hover ? ` tabindex="0" data-k="${r.k}"` : ''} class="s-${lnSc(r.sign)}${r.sum ? ' sum' : ''}${r.hl ? ' hl' : ''}${opt ? ' opt' : ''}"><td class="vz">${lnSg(r.sign)}</td><td class="l">${r.name}${r.vp ? ` <small>(${LN_VPNOTE})</small>` : ''}</td><td class="ab">${r.k}</td><td>${r.p1}</td><td>${r.p2}</td><td class="am">${r.amt}</td>${diff ? `<td class="w">${lnDirTxt[r.dir]}</td>` : ''}</tr>`;
   });
   return h + '</tbody></table>';
 }
@@ -243,49 +278,35 @@ function lnCards(b) {
   let h = '<div class="ln-cards">';
   rows.forEach(r => {
     const tag = b.form === 'differenz' ? `<small class="${r.dir === 'v' ? 'up' : r.dir === 'r' ? 'dn' : ''}">${r.dir === 'v' ? '↓ von oben gerechnet' : r.dir === 'r' ? '↑ von unten gerechnet' : '= BVP − SKP'}</small>` : '';
+    const vpn = r.vp ? `<small>${LN_VPNOTE}</small>` : '';
     const pc = [r.p1, r.p2].filter(Boolean).map(x => x + ' %').join(' | ');
-    h += `<div class="ln-card s-${lnSc(r.sign)}${r.dir === 'g' ? ' hl' : ''}${lnState.card === b.form + r.k ? ' open' : ''}" data-ln-card="${b.form + r.k}"><button class="ln-ch" type="button" aria-expanded="${lnState.card === b.form + r.k}" data-ln="card" data-id="${b.form + r.k}">${lnSg(r.sign)}<span class="nm${r.sum ? ' b' : ''}">${r.name} (${r.k})${tag}${pc ? `<small class="pc">${pc}</small>` : ''}</span><span class="am">${r.amt}</span><span class="chev" aria-hidden="true"></span></button><div class="ln-ex">${r.info}</div></div>`;
-    if (r.k === 'KS' && lnVpZeile(b))
-      h += `<div class="ln-card opt s-${lnSc(lnSign(b.form, 'VP'))}"><div class="ln-ch static">${lnSg(lnSign(b.form, 'VP'))}<span class="nm">Vertreterprovision (VP)<small>nur angeben, wenn sie vorkommt</small></span></div></div>`;
+    const opt = r.vp && !r.amt;
+    h += `<div class="ln-card s-${lnSc(r.sign)}${r.hl ? ' hl' : ''}${opt ? ' opt' : ''}${lnState.card === b.form + r.k ? ' open' : ''}" data-ln-card="${b.form + r.k}"><button class="ln-ch" type="button" aria-expanded="${lnState.card === b.form + r.k}" data-ln="card" data-id="${b.form + r.k}">${lnSg(r.sign)}<span class="nm${r.sum ? ' b' : ''}">${r.name} (${r.k})${tag}${vpn}${pc ? `<small class="pc">${pc}</small>` : ''}</span><span class="am">${r.amt}</span><span class="chev" aria-hidden="true"></span></button><div class="ln-ex">${r.info}</div></div>`;
   });
   return h + '</div>';
 }
-/* Rechenschritte eines Beispiels in Rechenreihenfolge */
-function lnSteps(b) {
-  const order = b.steps.map(s => s[0]).filter(k => b.keys.includes(k));
-  const seen = {};
-  let h = '<ol class="ln-steps">';
-  order.forEach(k => {
-    if (seen[k] || (k === 'LVP' && b.form === 'vorwaerts' && false)) return;
-    seen[k] = 1;
-    h += `<li><span class="no"></span><span><b>${LN_NAME[k]} (${k}):</b> ${esc(lnWie(k, lnDirOf(b.form, k), b.c, b.u))}</span></li>`;
-  });
-  return h + '</ol>';
-}
-function lnBspHtml(form) {
+/* Auswahl, Aufgabentext, Tabelle und Karten (wird beim Umschalten neu gezeichnet) */
+function lnSchemaBody(form) {
   const i = lnState.bsp[form];
-  const b = LN_BSP[form][i];
-  const open = !!lnState.bspOpen[form];
-  const tabs = [0, 1].map(n => `<button type="button" class="ln-tab${n === i ? ' on' : ''}" data-ln="bsp" data-form="${form}" data-n="${n}">Beispiel ${n + 1}</button>`).join('');
-  const ergebnis = form === 'vorwaerts' ? `Listenverkaufspreis ${lnE(b.u.LVP)}` : form === 'rueckwaerts' ? `höchster Listeneinkaufspreis ${lnE(b.u.LEP)}` : `Gewinn ${lnE(b.u.G)} (${lnP(Math.round(((b.u.G * 100) / b.u.SKP) * 100) / 100)} vom SKP)`;
-  return `<div class="ln-box ln-bsp"><button type="button" class="ln-bh" aria-expanded="${open}" data-ln="bspopen" data-form="${form}">Beispiele<span class="chev"></span></button>${
-    open
-      ? `<div class="ln-bb"><div class="ln-tabs">${tabs}</div><p class="ln-task">${esc(b.text.replace('{{firma}}', FIRMA))}</p>${lnSteps(b)}<p class="ln-res">Ergebnis: <b>${ergebnis}</b></p><div class="ln-tw static">${lnTable(b, false)}</div></div>`
-      : ''
-  }</div>`;
+  const b = lnCur(form);
+  const sel = [-1, 0, 1].map(n => `<button type="button" class="ln-tab${n === i ? ' on' : ''}" data-ln="bsp" data-form="${form}" data-n="${n}">${n < 0 ? 'Ohne Beispiel' : 'Beispiel ' + (n + 1)}</button>`).join('');
+  const hint = (i < 0 ? 'Das Schema ohne Zahlen. Wählen Sie ein Beispiel, dann füllt sich die Tabelle. ' : `Die Zahlen zeigen Beispiel ${i + 1}. `) + 'Fahren Sie mit der Maus über eine Zeile oder tippen Sie darauf, dann erscheint die Erklärung.';
+  return (
+    `<div class="ln-tabs">${sel}</div>` +
+    (i >= 0 ? `<div class="ln-box"><p class="ln-task">${esc(b.text.replace('{{firma}}', FIRMA))}</p></div>` : '') +
+    `<p class="ln-hint">${hint}</p>` +
+    `<div class="ln-split"><div class="ln-tw">${lnTable(b, true)}</div><div class="ln-side"><div class="ln-bub" id="ln-bub" hidden></div></div></div>${lnCards(b)}`
+  );
 }
 function lnSchemaHtml(form) {
   const f = LN_FORM[form];
-  const b = LN_BSP[form][0];
   const tabs = Object.keys(LN_FORM)
     .map(k => `<a class="ln-tab${k === form ? ' on' : ''}" href="${lnBase()}/schema/${k}" data-ln="go">${LN_FORM[k].name}</a>`)
     .join('');
   return (
     `<div class="ln-page">${backLink(lnBase(), 'Lernen')}<h1>Das Schema im Überblick</h1><p class="ln-sub">${f.sub}</p><div class="ln-tabs">${tabs}</div>` +
     `<div class="ln-box"><b>So gehen Sie vor:</b><ol>${f.wie.map(x => `<li>${x}</li>`).join('')}</ol></div>` +
-    `<p class="ln-hint">Die Zahlen zeigen Beispiel 1. Fahren Sie mit der Maus über eine Zeile oder tippen Sie darauf, dann erscheint die Erklärung. Die Vertreterprovision (VP) geben Sie nur an, wenn sie in der Aufgabe vorkommt.</p>` +
-    `<div class="ln-split"><div class="ln-tw">${lnTable(b, true)}</div><div class="ln-side"><div class="ln-bub" id="ln-bub" hidden></div></div></div>${lnCards(b)}` +
-    `<div id="ln-bsp">${lnBspHtml(form)}</div>` +
+    `<div id="ln-bsp" class="ln-bsp-w">${lnSchemaBody(form)}</div>` +
     `<p class="ln-note">Die Prozentspalten arbeiten wie in den Übungen: Jede Rechenkette hat ihre eigene Spalte, der Ausgangswert steht oben mit 100.</p>` +
     `<p class="ln-fehler">${fehlerHinweisHtml()}</p></div>`
   );
@@ -496,7 +517,7 @@ function showLernen(parts) {
   let html, titel = 'Lernen';
   if (!sec) {
     showMenu(
-      `${backLink(HKB, 'Handelskalkulation')}<div class="wm-box">${wordmark()}</div><h2>Lernen</h2><div class="tiles">${tileHtml({ href: lnBase() + '/einfuehrung', icon: 'bulb', label: 'Einführung' })}${tileHtml({ href: lnBase() + '/schema/vorwaerts', icon: 'layers', label: 'Schema' })}${tileHtml({ href: lnBase() + '/kennzahlen', icon: 'pct', label: 'Kennzahlen' })}</div><p class="hinweis">${fehlerHinweisHtml()}</p>`,
+      `${backLink(HKB, 'Handelskalkulation')}<div class="wm-box">${wordmark()}</div><h2>Lernen</h2><div class="tiles">${tileHtml({ href: lnBase() + '/einfuehrung', icon: 'bulb', label: 'Einführung', tag: 'Lernen' })}${tileHtml({ href: lnBase() + '/schema/vorwaerts', icon: 'layers', label: 'Schema', tag: 'Lernen' })}${tileHtml({ href: lnBase() + '/kennzahlen', icon: 'pct', label: 'Kennzahlen', tag: 'Lernen' })}</div><p class="hinweis">${fehlerHinweisHtml()}</p>`,
       true
     );
     document.title = 'LernIgel – Lernen';
@@ -563,12 +584,10 @@ document.addEventListener('click', ev => {
   } else if (a === 'pdfback') {
     window.scrollTo({ top: lnState.backY || 0, behavior: 'smooth' });
     $('ln-pdfback').hidden = true;
-  } else if (a === 'bspopen') {
-    lnState.bspOpen[t.dataset.form] = !lnState.bspOpen[t.dataset.form];
-    $('ln-bsp').innerHTML = lnBspHtml(t.dataset.form);
   } else if (a === 'bsp') {
     lnState.bsp[t.dataset.form] = +t.dataset.n;
-    $('ln-bsp').innerHTML = lnBspHtml(t.dataset.form);
+    lnState.card = '';
+    $('ln-bsp').innerHTML = lnSchemaBody(t.dataset.form);
   } else if (a === 'kzb') {
     lnState.kzBsp[t.dataset.slug] = +t.dataset.n;
     $('ln-kzb').innerHTML = lnKzBody(LN_KZ.find(k => k.slug === t.dataset.slug));
@@ -578,7 +597,7 @@ function lnShowBub(row, pin) {
   const bub = $('ln-bub');
   if (!bub) return;
   const form = lnState.form;
-  const b = LN_BSP[form][0];
+  const b = lnCur(form);
   bub.innerHTML = lnInfo(b, row.dataset.k);
   bub.hidden = false;
   const side = bub.parentNode,

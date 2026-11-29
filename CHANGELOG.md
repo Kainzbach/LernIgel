@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.5.5 (2026-11-29)
+
+- Lernen › Schema: Der Bereich „Beispiele“ unten ist entfallen. Über der Tabelle wählt man „Ohne Beispiel“ (Schema ohne Zahlen, Standard), „Beispiel 1“ oder „Beispiel 2“. Ein Beispiel füllt die Tabelle und die Erklärungen, der Aufgabentext steht darüber. Die Rechnung steht in der Erklärung jeder Zeile
+- Lernen › Schema: Die Vertreterprovision ist immer eine Zeile mit Erklärung (auch ohne Wert), mit dem Hinweis „nur angeben, wenn sie vorkommt“
+- Lernen › Schema: Die Ergebniszeile (Vorwärts LVP, Rückwärts LEP, Differenz G) ist mit fester, nicht durchsichtiger Farbe hervorgehoben (Hell und Dunkel)
+- Lernen › Schema: Der farbige Streifen der Karten am Handy ist ein eigenes Element mit sauberer Rundung. Der Eckenfehler bei der Vertreterprovision ist behoben
+- Die Überschriften der Menüseiten sind größer. Die Lernen-Kacheln tragen klein „Lernen“ als Zusatz
+- Am PC (ab 1500 px Breite) ist der Igel links unten 1,7-mal größer und klickbar, damit die 5 Tipps in „Meine Daten“ funktionieren
+
 ## 1.5.4 (2026-11-29)
 
 - Meine Daten neu geordnet: Karte „Mein Stand“ (Erklärung, Stand sichern, Stand laden, Status), Karte „Einstellungen“ als Liste (Darstellung). Ein Tipp auf den Namen einer Einstellung klappt eine Erklärung auf

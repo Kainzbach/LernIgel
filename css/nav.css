@@ -300,7 +300,8 @@ body.is-task {
 }
 .menu h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  line-height: 1.15;
   color: #0e5a86;
 }
 .menu .sub {
@@ -688,7 +689,12 @@ body.is-menu #igel-talk {
 }
 @media (min-width: 1500px) {
   .igel-menu .bubble {
-    max-width: 160px;
+    max-width: 220px;
+    font-size: 1.05rem;
+    margin-bottom: 60px;
+  }
+  .igel-menu .mini svg {
+    height: 187px !important;
   }
   .igel-menu {
     position: fixed;
@@ -697,6 +703,9 @@ body.is-menu #igel-talk {
     margin: 0;
     z-index: 2;
     pointer-events: none;
+  }
+  .igel-menu .mini {
+    pointer-events: auto;
   }
 }
 /* Igel in der Aufgabe: Handy oben in der Zeile, PC unter der Aufgabenspalte */
