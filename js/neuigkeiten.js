@@ -5,6 +5,10 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.5.6',
+    punkte: ['Die großen Seitentitel gelten nur noch für die Titel direkt unter dem Logo. Überschriften im Inhalt (z. B. in der Einführung) haben wieder die kleine Größe.', 'Die Titel unter dem Logo sind etwas größer und passen sich der Bildschirmbreite an, ohne umzubrechen. Das Logo ist etwas kleiner.']
+  },
+  {
     v: '1.5.5',
     punkte: [
       'Lernen › Schema: Die Tabelle zeigt zuerst das Schema ohne Zahlen. Mit „Beispiel 1“ oder „Beispiel 2“ füllt sie sich, und der Aufgabentext steht darüber. Die Tabelle unter den Beispielen entfällt.',

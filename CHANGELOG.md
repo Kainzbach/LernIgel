@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.6 (2026-11-30)
+
+- Die in 1.5.5 vergrößerten Titel gelten nur noch für die Menü-Titel direkt unter dem Logo (`.menu > h2`). Überschriften im Inhalt, etwa „Das Ziel“ und „Die vier Stufen“ in der Einführung, haben wieder die alte Größe
+- Menü-Titel etwas größer, passen sich der Bildschirmbreite an und brechen nicht mehr um; Logo (Igel und Schriftzug) etwas kleiner
+
 ## 1.5.5 (2026-11-29)
 
 - Lernen › Schema: Der Bereich „Beispiele“ unten ist entfallen. Über der Tabelle wählt man „Ohne Beispiel“ (Schema ohne Zahlen, Standard), „Beispiel 1“ oder „Beispiel 2“. Ein Beispiel füllt die Tabelle und die Erklärungen, der Aufgabentext steht darüber. Die Rechnung steht in der Erklärung jeder Zeile
