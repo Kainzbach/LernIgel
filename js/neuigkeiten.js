@@ -9,6 +9,7 @@ const NEUES = [
     punkte: [
       'Neues Y-Theme in Dunkelgrün mit neuem Hintergrund. Es ersetzt die Darstellung „Dunkel“.',
       'Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün. Zu wählen in „Meine Daten“.',
+      'Neuer Hintergrund mit Kugel, Y und Strahlen. Menüs, Aufgaben und die Auswertung sind überarbeitet, auch bei Kostenarten.',
       'Lernen › Kennzahlen hat einen neuen Reiter „Formelblatt“ mit Vorschau. Das Blatt lässt sich vergrößern, speichern und drucken.',
       'Auf dem Formelblatt steht jetzt ein QR-Code zu lernigel.de und die Adresse, an die man Fehler melden kann.',
       'Die Häkchen in den Auswahlkästchen sind besser zu sehen.'
