@@ -13,7 +13,7 @@ const MEL_LEVELS = [
   {
     id: 'standard',
     name: 'Standard',
-    desc: 'Seite, Aufgabe, Ihre Eingaben, Version, Fenstergröße, Hell/Dunkel, Browser, Betriebssystem'
+    desc: 'Seite, Aufgabe, Ihre Eingaben, Version, Fenstergröße, Y-Theme oder Y-Theme (Weiß), Browser, Betriebssystem'
   },
   {
     id: 'alles',
@@ -80,7 +80,7 @@ function melKontext() {
           if (p[3]) {
             const t = kaTask(p[3]);
             if (t) {
-              c.wo += ' › ' + t.title;
+              c.wo += ' › Aufgabe ' + (KA_TASKS.findIndex(x => x.id === p[3]) + 1);
               c.aufgabe = p[3];
               c.status = kaLast[p[3]] ? 'geprüft' : 'offen';
               c.eingaben = melKaEingaben(p[3]);
@@ -108,7 +108,7 @@ function melKontext() {
             const i = ensureTask(p[4]);
             if (i >= 0) {
               const t = TASKS[i];
-              c.wo += ' › ' + t.title;
+              c.wo += ' › ' + taskLabel(t.id);
               c.aufgabe = t.id;
               c.status = lastScore[t.id] ? 'geprüft' : 'offen';
               c.eingaben = melHkEingaben(t.id);
@@ -137,10 +137,10 @@ function melZeilen() {
   const browser = { t: 'Browser: ' + ua };
   const z = [{ t: 'Kennung: ' + melKennung() }, { t: 'Version: v.' + VERSION }];
   if (lv === 'keine') return z;
-  const dark = document.documentElement.dataset.theme === 'dark';
+  const white = document.documentElement.dataset.ed === 'white';
   z.push({ t: 'Seite: ' + c.wo });
   z.push({ t: 'Aufgabe: ' + c.aufgabe + ' · Status: ' + c.status });
-  z.push({ t: 'Fenster: ' + innerWidth + ' × ' + innerHeight + ' · ' + (dark ? 'Dunkel' : 'Hell') });
+  z.push({ t: 'Fenster: ' + innerWidth + ' × ' + innerHeight + ' · ' + (white ? 'Y-Theme (Weiß)' : 'Y-Theme') });
   z.push({ t: 'Betriebssystem: ' + melBetriebssystem(ua) });
   z.push({ t: 'Schema-Hilfe: ' + (settings.help ? 'an' : 'aus') });
   if (c.aufgabe !== '–') z.push({ t: 'Eingaben: ' + (c.eingaben ? (c.eingaben.indexOf('\n') >= 0 ? '\n' : '') + c.eingaben : 'keine') });

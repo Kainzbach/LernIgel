@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.6.0 (2026-12-01)
+
+- Neues Y-Theme: dunkelgrüne Gestaltung mit Limette als Akzent, Menü-Hintergrund mit Kugel und Strahlen. Es ersetzt die bisherige Darstellung „Dunkel“
+- Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün, mit eigenem hellen Hintergrund. In „Meine Daten“ unter Darstellung wählbar. Wer vorher „Hell“ gewählt hatte, bekommt Y-Theme (Weiß). Alle Farben stehen als Variablen (`css/y.css`, `css/y-white.css`), weitere Themes sind ein weiterer Farbblock
+- Lernen › Kennzahlen: Neuer Reiter „Formelblatt“ neben „Kennzahlen“. Man wählt die Version (Y-Theme oder Y-Theme (Weiß)), sieht eine Vorschau, vergrößert sie per Klick (schließen mit X, Klick daneben oder Esc) und kann das Blatt speichern oder drucken. Der Link „Formelblatt als PDF“ in den Kennzahlen öffnet den Reiter. Das Hell-PDF entfällt (liegt unter `archiv/hell-1.5.6/`)
+- Formelblatt: Neue Kachel mit Leo, QR-Code und „Lernen wir weiter!“, in der Fußzeile die Adresse lernigel.de und der Hinweis, Fehler an support@lernigel.de zu melden. Beide Adressen sind im PDF anklickbar
+- Die Häkchen in den Auswahlkästchen (zum Beispiel bei den Zufallsaufgaben) sind in beiden Themes gut sichtbar
+- Behoben: In `css/lernen.css` fehlte eine schließende Klammer, dadurch griffen Regeln am Handy nicht richtig (zum Beispiel die Vierer-Gruppen in einer Spalte)
+- Melden: Die Angabe „Darstellung“ nennt Y-Theme oder Y-Theme (Weiß)
+- Intern: Die Dateien `s5_*.png` sind aus dem Repo entfernt, Testbilder werden nicht mehr eingecheckt
+
 ## 1.5.6 (2026-11-30)
 
 - Die in 1.5.5 vergrößerten Titel gelten nur noch für die Menü-Titel direkt unter dem Logo (`.menu > h2`). Überschriften im Inhalt, etwa „Das Ziel“ und „Die vier Stufen“ in der Einführung, haben wieder die alte Größe
@@ -84,7 +95,7 @@
 ## 1.3.0 (2026-11-24)
 
 - Neues Thema „Kostenarten“ unter Kaufmännische Steuerung und Kontrolle: 10 Aufgaben mit je 10 Beispielen. Pro Beispiel wählen Sie „variable Kosten“ oder „fixe Kosten“ und „Einzelkosten“ oder „Gemeinkosten“ (2 Punkte je Beispiel, Bestwert, Entwurf, Aufdecken der Lösung wie in den anderen Aufgaben). Ohne Taschenrechner
-- Das bisherige Thema heißt jetzt „Handelskalkulation“ (Üben, später Teste dich). Die Adressen heißen `#/ksk/handelskalkulation/ueben/…` und `#/ksk/kostenarten/ueben/…`
+- Das bisherige Thema heißt jetzt „Handelskalkulation“ (Üben, später „Teste dich“). Die Adressen heißen `#/ksk/handelskalkulation/ueben/…` und `#/ksk/kostenarten/ueben/…`
 - Meine Daten: Die Sicherungsdatei hat einen Abschnitt je Fach (Version 3). Ältere Dateien lassen sich weiter laden, Abschnitte weiterer Fächer bleiben beim Laden und Sichern erhalten
 - Beim ersten Öffnen einer neuen Version erscheint einmal ein Fenster „Neu in Version …“ mit den Änderungen (nicht beim allerersten Besuch)
 - Die Schema-Hilfe wird nach 5 bearbeiteten Aufgaben der Handelskalkulation freigeschaltet, Kostenarten zählen dafür nicht

@@ -545,18 +545,40 @@ function buildRowsHtml(items) {
 }
 
 // Eigenes Bestätigungsfenster (window.confirm wird in Vorschaufenstern oft blockiert)
-function ask(msg, yes) {
+// opt.title: Überschrift, opt.lock: Sekunden, in denen der Bestätigen-Knopf gesperrt bleibt (gegen Doppelklick)
+function ask(msg, yes, opt) {
+  opt = opt || {};
   return new Promise(resolve => {
+    const yb = $('dlg-yes');
+    $('dlg-title').hidden = !opt.title;
+    $('dlg-title').textContent = opt.title || '';
     $('dlg-text').textContent = msg;
-    $('dlg-yes').textContent = yes || 'Ja';
+    yb.textContent = yes || 'Ja';
     $('overlay').classList.add('show');
-    $('dlg-yes').focus();
+    let timer = null;
+    if (opt.lock) {
+      let n = opt.lock;
+      yb.disabled = true;
+      yb.textContent = (yes || 'Ja') + ' (' + n + ')';
+      $('dlg-no').focus();
+      timer = setInterval(() => {
+        n--;
+        yb.textContent = n > 0 ? (yes || 'Ja') + ' (' + n + ')' : yes || 'Ja';
+        if (n <= 0) {
+          clearInterval(timer);
+          yb.disabled = false;
+          yb.focus();
+        }
+      }, 1000);
+    } else yb.focus();
     const done = v => {
+      clearInterval(timer);
+      yb.disabled = false;
       $('overlay').classList.remove('show');
-      $('dlg-yes').onclick = $('dlg-no').onclick = null;
+      yb.onclick = $('dlg-no').onclick = null;
       resolve(v);
     };
-    $('dlg-yes').onclick = () => done(true);
+    yb.onclick = () => done(true);
     $('dlg-no').onclick = () => done(false);
   });
 }

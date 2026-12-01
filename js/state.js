@@ -29,12 +29,16 @@ try {
   const s = JSON.parse(localStorage.getItem(SET_KEY) || 'null');
   if (s && typeof s === 'object') settings = Object.assign(settings, s);
 } catch (e) {}
-// Darstellung: Hell, Dunkel oder nach Geräteeinstellung (Automatisch)
+// Darstellung: Y-Theme, Y-Theme (Weiß) oder nach Geräteeinstellung (Automatisch).
+// Beide Editionen sind das Y-Theme (data-theme='dark'); die Weiß-Edition setzt zusätzlich data-ed='white'.
+if (settings.theme === 'light') settings.theme = 'white'; // früherer Wert „Hell“
 const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 function applyTheme() {
   const t = settings.theme;
-  const dark = t === 'dark' || (t !== 'light' && darkMq && darkMq.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const white = t === 'white' || (t !== 'dark' && !(darkMq && darkMq.matches));
+  document.documentElement.dataset.theme = 'dark';
+  if (white) document.documentElement.dataset.ed = 'white';
+  else delete document.documentElement.dataset.ed;
 }
 applyTheme();
 if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyTheme);
@@ -78,14 +82,6 @@ function statusOf(id) {
       : { cls: tone(b), text: 'Bestwert ' + b + ' %' };
   if (hasDraft(id)) return { cls: 'draft', text: 'Entwurf' };
   return { cls: '', text: 'offen' };
-}
-// Zähler für zufällige Aufgaben eines Bereichs
-function randStats(area) {
-  const pre = area === 'kennzahlen' ? 'z-kz_' : 'z-' + area + '-';
-  const ids = Object.keys(best).filter(id => id.startsWith(pre));
-  const ok = ids.filter(id => best[id] === 100).length;
-  // Reihenfolge der Abgabe = Reihenfolge der gespeicherten Einträge; recent = Prozentwerte der letzten 10
-  return { n: ids.length, ok, recent: ids.slice(-10).map(id => best[id]) };
 }
 const isRandom = t => String(t.id).startsWith('z-');
 function saveBest() {

@@ -98,8 +98,12 @@ Object.keys(GEN).forEach(area => {
   });
 });
 // Zufällige Aufgabe: ID enthält Typ und Startwert, damit sie nach dem Neuladen wieder entsteht
-function randomTaskId(area) {
-  if (area === 'kennzahlen') area = KZ_AREAS[Math.floor(Math.random() * KZ_AREAS.length)].id;
+// erlaubt: bei Kennzahlen die Kennzahl-Bereiche, aus denen gezogen werden darf (leer = alle)
+function randomTaskId(area, erlaubt) {
+  if (area === 'kennzahlen') {
+    const ids = erlaubt && erlaubt.length ? erlaubt : KZ_AREAS.map(a => a.id);
+    area = ids[Math.floor(Math.random() * ids.length)];
+  }
   return (
     'z-' + area + '-' + Math.floor(Math.random() * GEN[area].length) + '-' + Math.floor(Math.random() * 1e6)
   );

@@ -1,6 +1,6 @@
 # LernIgel
 
-Kostenlose Lernplattform zum Üben und Testen. Aktuell: **Kaufmännische Steuerung und Kontrolle (KSK)** mit dem Kalkulationstrainer. Version 1.5.6, siehe `CHANGELOG.md`.
+Kostenlose Lernplattform zum Üben und Testen. Aktuell: **Kaufmännische Steuerung und Kontrolle (KSK)** mit dem Kalkulationstrainer. Version 1.6.0, siehe `CHANGELOG.md`.
 
 Läuft im Browser, ohne Konto und ohne Server. Alles bleibt auf Ihrem Gerät.
 
@@ -38,7 +38,7 @@ Insgesamt **110 feste Aufgaben**. Zu jedem Aufgabentyp gibt es außerdem zufäll
 
 **Bewertung:** vier Punkte je Tabellenzeile, drei Punkte je Kennzahl, Vorrechnung je ein Punkt. Folgefehler werden nur einmal bestraft, Toleranz 1 Cent. Die Vertreterprovision ist optional, wenn sie in der Aufgabe nicht vorkommt. Jede Aufgabe hat einen Musterweg; bei festen Aufgaben werden falsche Zeilen erst nach „aufdecken" gezeigt.
 
-**Bedienung:** Taschenrechner, automatischer Entwurf, Bestwerte, Stand sichern und laden, optionale Schema-Hilfe ab fünf bearbeiteten Aufgaben, Darstellung Hell, Dunkel oder Automatisch (unter „Meine Daten"), für Handy und PC.
+**Bedienung:** Taschenrechner, automatischer Entwurf, Bestwerte, Stand sichern und laden, optionale Schema-Hilfe ab fünf bearbeiteten Aufgaben, Darstellung Y-Theme, Y-Theme (Weiß) oder Automatisch (unter „Meine Daten"), für Handy und PC.
 
 ## Wichtig
 
@@ -51,9 +51,11 @@ Es werden keine Daten an einen Server gesendet. Bestwerte und Entwürfe liegen n
 ## Aufbau
 
 - `index.html`: Seitengerüst
-- `css/style.css`: Gestaltung (hell)
+- `css/style.css`: Grundgestaltung
 - `css/nav.css`: Menüs und Hintergrund
-- `css/dark.css`: Dunkelmodus
+- `css/lernen.css`: Lernen-Seiten (Einführung, Schema, Kennzahlen, Formelblatt)
+- `css/y.css`: Y-Theme (alle Farben als Variablen)
+- `css/y-white.css`: Y-Theme (Weiß), nur ein anderer Farbsatz auf derselben Gestaltung; ein weiteres Theme ist ein weiterer Block dieser Art
 - `js/schema.js`: Kalkulationsschema und Kennzahlen
 - `js/helpers.js`: Rechenregeln und Hilfsfunktionen
 - `js/tasks.js`: die fünf Ursprungsaufgaben (nicht mehr im Menü, dienen als Testfälle)

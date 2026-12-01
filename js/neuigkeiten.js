@@ -5,6 +5,16 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.6.0',
+    punkte: [
+      'Neues Y-Theme in Dunkelgrün mit neuem Hintergrund. Es ersetzt die Darstellung „Dunkel“.',
+      'Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün. Zu wählen in „Meine Daten“.',
+      'Lernen › Kennzahlen hat einen neuen Reiter „Formelblatt“ mit Vorschau. Das Blatt lässt sich vergrößern, speichern und drucken.',
+      'Auf dem Formelblatt steht jetzt ein QR-Code zu lernigel.de und die Adresse, an die man Fehler melden kann.',
+      'Die Häkchen in den Auswahlkästchen sind besser zu sehen.'
+    ]
+  },
+  {
     v: '1.5.6',
     punkte: ['Die großen Seitentitel gelten nur noch für die Titel direkt unter dem Logo. Überschriften im Inhalt (z. B. in der Einführung) haben wieder die kleine Größe.', 'Die Titel unter dem Logo sind etwas größer und passen sich der Bildschirmbreite an, ohne umzubrechen. Das Logo ist etwas kleiner.']
   },

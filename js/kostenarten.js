@@ -59,7 +59,7 @@ function kaItemHtml(id, i, withMarks) {
   const it = kaTask(id).items[i];
   const a = kaGet(id)[i];
   const mk = (withMarks && kaMarks[id] && kaMarks[id][i]) || {};
-  const reveal = prog.help[id];
+  const reveal = !!(kaRev[id] && kaRev[id][i]);
   // Eine Markierung für das ganze Beispiel (richtig, halb richtig, falsch, leer), damit man nicht sieht, welche Hälfte stimmt
   const nOk = (mk.vf === 'ok') + (mk.eg === 'ok');
   const st = !mk.vf ? '' : nOk === 2 ? 'ok' : nOk === 1 ? 'half' : mk.vf === 'empty' && mk.eg === 'empty' ? 'empty' : 'bad';
@@ -74,6 +74,7 @@ function kaItemHtml(id, i, withMarks) {
   return `<div class="card ka-item${st ? ' ' + st : ''}" data-i="${i}"><div class="ka-text"><span class="ka-nr">${i + 1}</span><span>${esc(it[0])}</span></div><div class="ka-btns"><div class="ka-grp" data-g="vf"><div class="ka-lab">Variable oder fixe Kosten?</div>${kaBtn('vf', 'V', a.vf)}${kaBtn('vf', 'F', a.vf)}</div><div class="ka-grp" data-g="eg"><div class="ka-lab">Einzel- oder Gemeinkosten?</div>${kaBtn('eg', 'EK', a.eg)}${kaBtn('eg', 'GK', a.eg)}</div></div>${res}</div>`;
 }
 let kaCur = null;
+const kaRev = {}; // aufgedeckte Beispiele je Aufgabe (wie die aufgedeckten Zeilen in der Handelskalkulation)
 function kaRender() {
   const id = kaCur;
   const t = kaTask(id);
@@ -87,11 +88,12 @@ function kaRenderResult() {
   $('ka-big').textContent = r.pts + ' von ' + r.max + ' Punkten (' + r.pct + ' %)';
   $('ka-note').textContent = grade(r.pct);
   $('ka-bar').style.width = r.pct + '%';
-  const help = prog.help[kaCur]
-    ? 'Sie haben Lösungen aufgedeckt. Spätere Verbesserungen zählen weiter, der Bestwert wird mit ↻ markiert.'
-    : '';
-  $('ka-help').textContent = help;
-  $('ka-help').hidden = !help;
+  const falsch = r.pts < r.max;
+  $('ka-help').textContent = prog.help[kaCur]
+    ? 'Aufgedeckt: Spätere Verbesserungen zählen weiter, werden im Menü aber gelb mit ↻ markiert.'
+    : 'Falsche Beispiele zeigen die Lösung erst nach einem Klick auf „aufdecken“. Wenn Sie eine Lösung aufdecken, zählen spätere Verbesserungen weiter, werden aber gelb mit ↻ markiert.';
+  $('ka-help').classList.toggle('on', !!prog.help[kaCur]);
+  $('ka-help').hidden = !falsch && !prog.help[kaCur];
   $('ka-fehler').innerHTML = fehlerHinweisHtml();
 }
 const kaLast = {};
@@ -102,15 +104,30 @@ function showKaTask(id) {
   $('v-menu').hidden = true;
   $('v-task').hidden = true;
   $('v-ka').hidden = false;
+  // Leo wie in der Handelskalkulation: derselbe Igel zieht in die jeweilige Aufgabenansicht um
+  $('v-ka').insertBefore($('igel-talk'), $('v-ka').querySelector('main'));
+  igelSay(null);
   $('ka-title').textContent = 'Kostenarten';
-  document.title = 'LernIgel – Kostenarten: ' + kaTask(id).title;
-  $('ka-head').textContent = kaTask(id).title;
+  const kaNr = 'Aufgabe ' + (KA_TASKS.findIndex(t => t.id === id) + 1);
+  document.title = 'LernIgel – Kostenarten: ' + kaNr;
+  $('ka-head').textContent = kaNr;
   kaRender();
   window.scrollTo(0, 0);
 }
-function kaClick(e) {
+async function kaClick(e) {
   const rv = e.target.closest('.reveal');
   if (rv && $('ka-list').contains(rv)) {
+    // Erste Aufdeckung je Aufgabe: erst warnen, dann aufdecken (wie in der Handelskalkulation)
+    if (
+      !prog.help[kaCur] &&
+      !(await ask(
+        'Wenn Sie eine Lösung aufdecken, zählen spätere Verbesserungen weiter. Die Aufgabe wird aber in der Übersicht gelb mit ↻ markiert.',
+        'Aufdecken',
+        { title: 'Lösung aufdecken?', lock: 1 }
+      ))
+    )
+      return;
+    (kaRev[kaCur] = kaRev[kaCur] || {})[+rv.dataset.i] = true;
     prog.help[kaCur] = true;
     prog.dirty = true;
     saveProg();
@@ -155,6 +172,7 @@ async function kaCheck() {
   prog.dirty = true;
   saveProg();
   kaRender();
+  igelSay(r.pct);
   $('ka-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function kaReset() {
@@ -175,10 +193,8 @@ $('ka-back').addEventListener('click', () => {
 // Menüs: Thema Kostenarten
 function showKostenarten(parts) {
   if (parts.length === 2) {
-    const d = KA_TASKS.filter(t => best[t.id] != null).length;
     showMenu(
-      `${backLink('#/ksk', 'Thema')}<div class="wm-box">${wordmark()}</div><h2>Kostenarten</h2><div class="tiles">${tileHtml({ href: KAU, icon: 'book', label: 'Üben', tag: d + ' von ' + KA_TASKS.length + ' bearbeitet' })}</div>${saveHint()}`,
-      true
+      `${backLink('#/ksk', 'Thema')}${mhead('Kostenarten')}${orbMenu([{ href: KAU, icon: 'book', label: 'Üben' }])}${saveHint()}`
     );
     return;
   }
@@ -187,21 +203,12 @@ function showKostenarten(parts) {
     return;
   }
   if (parts.length === 3) {
-    const list = KA_TASKS.map((t, i) => {
-      const st = statusOf(t.id);
-      return `<li><button data-id="${t.id}"><span class="nr">${i + 1}</span><span class="tt">${esc(t.title)}</span><span class="st ${st.cls}">${st.text}</span></button></li>`;
-    }).join('');
+    const rows = KA_TASKS.map((t, i) => ({ id: t.id, a: 'Aufgabe ' + (i + 1), one: true }));
     showMenu(
-      `${backLink(KAB, 'Kostenarten')}<h2>Kostenarten üben</h2><ul class="tasklist">${list}</ul>${KA_TASKS.some(t => prog.help[t.id]) ? '<p class="legend-h"><span class="st h">↻ gelb</span> mit aufgedeckter Lösung erreicht</p>' : ''}${saveHint()}`,
-      true
+      backLink(KAB, 'Kostenarten') + listFrame('Kostenarten', rows, KA_TASKS.some(t => prog.help[t.id])) + saveHint(),
+      'wide'
     );
-    $('menu')
-      .querySelectorAll('.tasklist button')
-      .forEach(b =>
-        b.addEventListener('click', () => {
-          location.hash = KAU + '/' + b.dataset.id;
-        })
-      );
+    listClicks(KAU);
     return;
   }
   if (!KA_ID.test(parts[3]) || !kaTask(parts[3])) {

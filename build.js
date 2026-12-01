@@ -4,7 +4,11 @@ const fs = require('fs'), path = require('path');
 const nf = require('./check-names')().concat(require('./check-news')());
 if (nf.length) { console.error('Prüfung FEHLER:\n' + nf.join('\n')); process.exit(1); }
 let html = fs.readFileSync('index.html', 'utf8');
-html = html.replace(/<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">/g, (_, f) => '<style>\n' + fs.readFileSync(f, 'utf8') + '</style>');
+// Schriften und Hintergrundbilder (url(../assets/…) in den CSS-Dateien) werden als Data-URI eingebettet
+const MIME = { '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const inlineUrls = css =>
+  css.replace(/url\(\.\.\/(assets\/[^)]+)\)/g, (_, f) => 'url(data:' + MIME[path.extname(f)] + ';base64,' + fs.readFileSync(f).toString('base64') + ')');
+html = html.replace(/<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">/g, (_, f) => '<style>\n' + inlineUrls(fs.readFileSync(f, 'utf8')) + '</style>');
 let scripts = [];
 html = html.replace(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>\n?/g, (_, f) => { scripts.push(fs.readFileSync(f, 'utf8')); return ''; });
 html = html.replace('</body>', '<script>\n' + scripts.join('\n') + '</script>\n</body>');

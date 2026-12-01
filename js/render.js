@@ -287,10 +287,93 @@ function applyLock(t) {
     const ra = location.hash.replace(/^#\/?/, '').split('/')[3] || t.area;
     note.innerHTML = `Diese Zufallsaufgabe ist abgegeben (${best[t.id]} %). <a href="${HKU}/${ra}">Zu den Aufgaben</a> · <button class="btn small" id="btn-next-rand" type="button">Nächste Zufallsaufgabe</button>`;
     $('btn-next-rand').addEventListener('click', () => {
-      location.hash = HKU + '/' + ra + '/' + randomTaskId(ra);
+      location.hash = zufallHash();
     });
   }
 }
+/* ---------- Auswertung als Liste (die Tabelle #res-rows bleibt als versteckte Datenquelle) ---------- */
+const RL_LAB = ['Bezeichnung', 'Vorzeichen', 'Betrag', 'Reihenfolge', 'Prozent'];
+const RL_SHORT = ['Bez.', 'Vz', 'Betrag', 'Folge', 'Proz.'];
+const RL_SYM = { ok: '✓', bad: '✗', fol: '✓', n: '–' };
+let rlOpen = { id: '', rows: {} }; // vom Nutzer geänderte Auf-/Zu-Zustände der Zeilen
+const rlStatus = td =>
+  td.matches('.t-ok') || td.querySelector('.t-ok')
+    ? 'ok'
+    : td.matches('.t-bad') || td.querySelector('.t-bad')
+      ? 'bad'
+      : td.matches('.t-follow') || td.querySelector('.t-follow')
+        ? 'fol'
+        : 'n';
+function rlBuild(id) {
+  const box = $('res-list');
+  const trs = [...document.querySelectorAll('#res-rows tr')];
+  if (rlOpen.id !== id) rlOpen = { id, rows: {} };
+  if (!trs.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const nbad = trs.filter(tr => [...tr.children].slice(1).some(td => rlStatus(td) === 'bad')).length;
+  const rows = trs
+    .map((tr, ri) => {
+      const tds = [...tr.children];
+      const name = tds[0].querySelector('strong').textContent + ' ' + [...tds[0].childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+      const abk = (tds[0].querySelector('.muted') || {}).textContent || '';
+      const hasBtn = !!tds[0].querySelector('.reveal');
+      const st = tds.slice(1, 6).map(rlStatus);
+      const bad = st.includes('bad');
+      const det = tds
+        .slice(1, 6)
+        .map((td, i) => {
+          const c = td.cloneNode(true);
+          c.querySelectorAll('.rv').forEach(x => x.remove());
+          const txt = c.textContent.replace(/^[✓✗]\s*/, '').replace(/^folgerichtig ✓\s*/, '').trim();
+          const rvs = [...td.querySelectorAll('.rv')].filter(x => !x.hidden);
+          const sol = rvs.map(x => x.textContent.replace(/^[,\s]+/, '').replace(/^\(|\)$/g, '')).join(' ');
+          if (!txt && !sol) return '';
+          return `<div><b>${RL_LAB[i]}</b><span>${esc(txt)}${sol ? ` → <span class="sol">${esc(sol)}</span>` : ''}</span></div>`;
+        })
+        .join('');
+      const open = ri in rlOpen.rows ? rlOpen.rows[ri] : bad;
+      const badge = hasBtn
+        ? '<button type="button" class="rb act" data-ri="' + ri + '">aufdecken</button>'
+        : `<span class="rb gone">${prog.help[id] && bad ? '↻ aufgedeckt' : st.includes('fol') ? 'folgerichtig' : 'richtig'}</span>`;
+      return `<div class="rr${bad ? ' bad' : ''}${open ? ' open' : ''}" data-ri="${ri}"><div class="rh"><div class="rn">${esc(name)}<i>${esc(abk.length > 22 ? abk.split('/')[0].trim() : abk)}</i></div><div class="ch">${st.map((s, i) => `<span class="${s}"><b>${RL_SYM[s]}</b>${RL_SHORT[i]}</span>`).join('')}</div>${badge}<span class="ar">${det ? (open ? '▴' : '▾') : ''}</span></div>${det ? `<div class="rd">${det}</div>` : ''}</div>`;
+    })
+    .join('');
+  box.innerHTML = `<div class="rbar"><span>${trs.length} Zeilen · ${nbad} mit Fehlern</span><button type="button" class="lk" data-all="1">Alle aufklappen</button><button type="button" class="lk" data-all="0">Alle zuklappen</button></div>${rows}`;
+}
+$('res-list').addEventListener('click', async e => {
+  const all = e.target.closest('[data-all]');
+  if (all) {
+    const trs = document.querySelectorAll('#res-list .rr');
+    trs.forEach(r => (rlOpen.rows[+r.dataset.ri] = all.dataset.all === '1'));
+    rlBuild(rlOpen.id);
+    return;
+  }
+  const act = e.target.closest('.rb.act');
+  if (act) {
+    const id = TASKS[cur].id;
+    if (
+      !prog.help[id] &&
+      !(await ask(
+        'Wenn Sie eine Lösung aufdecken, zählen spätere Verbesserungen weiter. Die Aufgabe wird aber in der Übersicht gelb mit ↻ markiert.',
+        'Aufdecken',
+        { title: 'Lösung aufdecken?', lock: 1 }
+      ))
+    )
+      return;
+    const tr = document.querySelectorAll('#res-rows tr')[+act.dataset.ri];
+    const rv = tr && tr.querySelector('.reveal');
+    if (rv) rv.click();
+    rlBuild(id);
+    return;
+  }
+  const row = e.target.closest('.rr');
+  if (row && row.querySelector('.rd')) {
+    rlOpen.rows[+row.dataset.ri] = !row.classList.contains('open');
+    rlBuild(rlOpen.id);
+  }
+});
 function renderResult() {
   const t = normTask(TASKS[cur]);
   const res = lastScore[t.id];
@@ -316,10 +399,12 @@ function renderResult() {
       .join('');
     $('res-vr').innerHTML = res.vrHtml || '';
     $('res-rows').innerHTML = res.rowsHtml;
+    rlBuild(t.id);
     $('res-kz').innerHTML = res.kzHtml || '';
     $('res-way').innerHTML = res.wayHtml || '';
     const hn = $('res-help');
     hn.hidden = !res.hideNote || !!prog.help[t.id];
+    hn.classList.toggle('on', !!prog.help[t.id]);
     hn.textContent =
       'Falsche Zeilen zeigen die Lösung erst nach einem Klick auf „aufdecken“. Wenn Sie eine Lösung aufdecken, zählen spätere Verbesserungen weiter, werden aber gelb mit ↻ markiert.';
     $('res-notes').innerHTML = res.notesHtml;

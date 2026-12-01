@@ -4,8 +4,11 @@
    einkaufRueck, mkPct), damit Erklärung und Aufgaben nie voneinander abweichen.
    ===================================================================== */
 const lnBase = () => HKB + '/lernen';
-const LN_PDF = { hell: 'assets/formelblatt-hell.pdf', dunkel: 'assets/formelblatt-dunkel.pdf' };
-const lnState = { form: 'vorwaerts', bsp: { vorwaerts: -1, rueckwaerts: -1, differenz: -1 }, kzBsp: {}, kz: '', card: '' };
+const LN_PDF = {
+  y: { name: 'Y-Theme', pdf: 'assets/formelblatt-y.pdf', img: 'assets/formelblatt-y.webp' },
+  weiss: { name: 'Y-Theme (Weiß)', pdf: 'assets/formelblatt-weiss.pdf', img: 'assets/formelblatt-weiss.webp' }
+};
+const lnState = { form: 'vorwaerts', bsp: { vorwaerts: -1, rueckwaerts: -1, differenz: -1 }, kzBsp: {}, kz: '', card: '', tab: 'kz', pdf: 'y' };
 // Hervorgehobene Ergebniszeile je Form
 const LN_HL = { vorwaerts: 'LVP', rueckwaerts: 'LEP', differenz: 'G' };
 
@@ -308,7 +311,7 @@ function lnSchemaHtml(form) {
     `<div class="ln-box"><b>So gehen Sie vor:</b><ol>${f.wie.map(x => `<li>${x}</li>`).join('')}</ol></div>` +
     `<div id="ln-bsp" class="ln-bsp-w">${lnSchemaBody(form)}</div>` +
     `<p class="ln-note">Die Prozentspalten arbeiten wie in den Übungen: Jede Rechenkette hat ihre eigene Spalte, der Ausgangswert steht oben mit 100.</p>` +
-    `<p class="ln-fehler">${fehlerHinweisHtml()}</p></div>`
+    `<p class="ln-fehler">${fehlerHinweisHtml()}</p></div></div>`
   );
 }
 
@@ -350,7 +353,7 @@ function lnIntroHtml() {
 
 /* ---------- Kennzahlen ---------- */
 const lnV1 = LN_BSP.vorwaerts[0], lnR1 = LN_BSP.rueckwaerts[0], lnD1 = LN_BSP.differenz[0], lnD2 = LN_BSP.differenz[1];
-const lnPdfLinks = `<a href="#ln-pdf" data-ln="pdf">Formelblatt als PDF (Hell oder Dunkel)</a>`;
+const lnPdfLinks = `<a href="#ln-pdf" data-ln="pdf">Formelblatt als PDF</a>`;
 const LN_KZ = [
   {
     slug: 'durchschnittliche-handelsspanne', name: 'Durchschnittliche Handelsspanne', kind: 'dp', an: 'WV', bn: 'WE', basen: 'Warenverkauf (WV)',
@@ -495,6 +498,23 @@ function lnKzBody(k) {
     `<div class="ln-row"><a class="ln-btn" href="${HKU}/kennzahlen/${KZ_AREAS.find(a => a.name === k.name).id}">Jetzt üben →</a>${lnPdfLinks}</div>`
   );
 }
+function lnFbHtml() {
+  const v = LN_PDF[lnState.pdf] || LN_PDF.y;
+  return `<div class="ln-box ln-fb"><label for="ln-fbsel"><b>Version</b></label><select id="ln-fbsel" data-ln-sel="pdf">${Object.keys(LN_PDF).map(k => `<option value="${k}"${k === lnState.pdf ? ' selected' : ''}>${LN_PDF[k].name}</option>`).join('')}</select>` +
+    `<button type="button" class="ln-fbp" data-ln="fbbig" aria-label="Vorschau vergrößern"><img id="ln-fbimg" src="${v.img}" alt="Formelblatt, Vorschau (${v.name})" width="909" height="1287"></button>` +
+    `<div class="ln-pdfb"><a id="ln-fbsave" href="${v.pdf}" download>Speichern</a><a id="ln-fbprint" href="${v.pdf}" target="_blank" rel="noopener">Drucken</a></div></div>`;
+}
+function lnFbBig() {
+  const v = LN_PDF[lnState.pdf] || LN_PDF.y;
+  const o = document.createElement('div');
+  o.className = 'ln-ov';
+  o.innerHTML = `<button type="button" class="ln-ovx" aria-label="Schließen">✕</button><img src="${v.img}" alt="Formelblatt (${v.name})">`;
+  const close = () => { o.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  o.addEventListener('click', e => { if (e.target.tagName !== 'IMG') close(); });
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(o);
+}
 function lnKennzahlenHtml(open) {
   const items = LN_KZ.map(k => {
     const o = k.slug === open;
@@ -502,10 +522,9 @@ function lnKennzahlenHtml(open) {
   }).join('');
   return (
     `<div class="ln-page">${backLink(lnBase(), 'Lernen')}<h1>Kennzahlen</h1><p class="ln-sub">Sieben Kennzahlen von A bis Z. Tippen Sie eine an, dann sehen Sie die Erklärung.</p>` +
-    `<div class="ln-box ln-pdf" id="ln-pdf"><b>Alle Formeln als PDF</b><p>Wählen Sie die Version, die Sie öffnen möchten.</p><div class="ln-pdfs">` +
-    `<div class="ln-pdfc"><b>Hell</b><span>Weiß, zum Ansehen, Drucken und Speichern</span><div class="ln-pdfb"><a href="${LN_PDF.hell}" target="_blank" rel="noopener">Ansehen oder drucken</a><a href="${LN_PDF.hell}" download>Speichern</a></div></div>` +
-    `<div class="ln-pdfc"><b>Dunkel</b><span>Schwarz, zum Ansehen und Speichern</span><div class="ln-pdfb"><a href="${LN_PDF.dunkel}" target="_blank" rel="noopener">Ansehen</a><a href="${LN_PDF.dunkel}" download>Speichern</a></div></div></div>` +
-    `<button type="button" class="ln-back" id="ln-pdfback" data-ln="pdfback" hidden>↩ Zurück zur Kennzahl</button></div>` +
+    `<div class="ln-tabs" role="tablist">${[['kz', 'Kennzahlen'], ['pdf', 'Formelblatt']].map(t => `<button type="button" role="tab" class="ln-tab${lnState.tab === t[0] ? ' on' : ''}" aria-selected="${lnState.tab === t[0]}" data-ln="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>` +
+    `<div id="ln-fb" ${lnState.tab === 'pdf' ? '' : 'hidden'}>${lnFbHtml()}</div>` +
+    `<div id="ln-kzs" ${lnState.tab === 'pdf' ? 'hidden' : ''}>`+
     `<div class="ln-accs">${items}</div><p class="ln-fehler">${fehlerHinweisHtml()}</p></div>`
   );
 }
@@ -516,11 +535,10 @@ function showLernen(parts) {
   const sec = parts[3];
   let html, titel = 'Lernen';
   if (!sec) {
-    showMenu(
-      `${backLink(HKB, 'Handelskalkulation')}<div class="wm-box">${wordmark()}</div><h2>Lernen</h2><div class="tiles">${tileHtml({ href: lnBase() + '/einfuehrung', icon: 'bulb', label: 'Einführung', tag: 'Lernen' })}${tileHtml({ href: lnBase() + '/schema/vorwaerts', icon: 'layers', label: 'Schema', tag: 'Lernen' })}${tileHtml({ href: lnBase() + '/kennzahlen', icon: 'pct', label: 'Kennzahlen', tag: 'Lernen' })}</div><p class="hinweis">${fehlerHinweisHtml()}</p>`,
-      true
-    );
-    document.title = 'LernIgel – Lernen';
+    // Die Auswahl steht im Aufklappmenü der Handelskalkulation
+    hkOpen = 'lernen';
+    history.replaceState(null, '', HKB);
+    route();
     return;
   }
   if (sec === 'einfuehrung') {
@@ -540,17 +558,27 @@ function showLernen(parts) {
     location.replace(lnBase());
     return;
   }
-  showMenu(html, true);
+  showMenu(html, 'lernen');
   const m = $('menu');
-  m.classList.add('lernen');
-  const ig = m.querySelector('.igel-menu');
-  if (ig) ig.remove();
+  const leo = `<div class="ln-leo" aria-hidden="true">${leoSvg()}</div>`;
+  const top = m.querySelector('.nav-top');
+  if (top) top.insertAdjacentHTML('afterend', leo);
+  else m.insertAdjacentHTML('afterbegin', leo);
   document.title = 'LernIgel – Lernen: ' + titel;
 }
 function lnGo(href) {
   history.replaceState(null, '', href);
   route();
 }
+document.addEventListener('change', ev => {
+  const e = ev.target;
+  if (!e.matches || !e.matches('[data-ln-sel="pdf"]')) return;
+  lnState.pdf = e.value;
+  const v = LN_PDF[lnState.pdf] || LN_PDF.y;
+  $('ln-fbimg').src = v.img;
+  $('ln-fbsave').href = v.pdf;
+  $('ln-fbprint').href = v.pdf;
+});
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-ln]');
   if (!t) {
@@ -570,20 +598,29 @@ document.addEventListener('click', ev => {
       c.classList.toggle('open', o);
       c.querySelector('.ln-ch').setAttribute('aria-expanded', o);
     });
+  } else if (a === 'tab') {
+    lnState.tab = t.dataset.id;
+    $('ln-fb').hidden = lnState.tab !== 'pdf';
+    $('ln-kzs').hidden = lnState.tab === 'pdf';
+    document.querySelectorAll('.ln-tab[data-id]').forEach(b => {
+      const on = b.dataset.id === lnState.tab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+  } else if (a === 'fbbig') {
+    lnFbBig();
   } else if (a === 'pdf') {
     ev.preventDefault();
+    lnState.tab = 'pdf';
     lnState.backY = window.scrollY;
-    const box = $('ln-pdf');
-    if (box) {
-      $('ln-pdfback').hidden = false;
-      box.classList.remove('flash');
-      void box.offsetWidth;
-      box.classList.add('flash');
-      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  } else if (a === 'pdfback') {
-    window.scrollTo({ top: lnState.backY || 0, behavior: 'smooth' });
-    $('ln-pdfback').hidden = true;
+    $('ln-fb').hidden = false;
+    $('ln-kzs').hidden = true;
+    document.querySelectorAll('.ln-tab[data-id]').forEach(b => {
+      const on = b.dataset.id === 'pdf';
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+    window.scrollTo({ top: 0 });
   } else if (a === 'bsp') {
     lnState.bsp[t.dataset.form] = +t.dataset.n;
     lnState.card = '';

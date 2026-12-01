@@ -1247,7 +1247,7 @@ table.way td:first-child {
 .ka-item.empty {
   border-style: dashed;
 }
-/* halb richtig: ein Rahmen mit grünen und roten Streifen */
+/* halb richtig: gelb umrandet */
 .ka-item.half {
   position: relative;
   border-color: transparent;
@@ -1258,7 +1258,7 @@ table.way td:first-child {
   inset: -1px;
   padding: 2px;
   border-radius: inherit;
-  background: repeating-linear-gradient(135deg, var(--ok) 0 12px, var(--bad) 12px 24px);
+  background: var(--follow);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;

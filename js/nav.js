@@ -34,16 +34,11 @@ const ICONS = {
   layers: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
   dots: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="12" cy="12" r="1.1"/>',
   coin: '<circle cx="12" cy="12" r="8"/><path d="M9 10.5c0-1.2 1.3-2 3-2s3 .8 3 2-1.3 1.8-3 2-3 .8-3 2 1.3 2 3 2 3-.8 3-2"/>'
 };
-const tileHtml = o => {
-  const tag = o.href ? 'a' : 'div';
-  return (
-    `<${tag} class="tile${o.soon ? ' soon' : ''}"${o.href ? ` href="${o.href}"` : ' aria-disabled="true"'}>` +
-    `<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[o.icon]}</svg></span>` +
-    `<span class="label${o.small ? ' sm' : ''}">${o.label}</span>${o.tag ? `<span class="tag">${o.tag}</span>` : ''}</${tag}>`
-  );
-};
+// Symbole der Orbs (eigener Strichsatz, 24 × 24)
+const orbSvg = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 // Jede Kopie des Igels bekommt eigene IDs, sonst verweisen Stacheln/Zuschnitt auf eine ausgeblendete Kopie
 let igelUid = 0;
 const uniqIds = svg => {
@@ -52,54 +47,89 @@ const uniqIds = svg => {
     .replace(/id="(spine|back|bellyclip)"/g, 'id="$1-' + k + '"')
     .replace(/url\(#(spine|back|bellyclip)\)/g, 'url(#$1-' + k + ')');
 };
-const wordmark = () => uniqIds(document.getElementById('tpl-wm').innerHTML);
+const leoSvg = () => uniqIds(document.getElementById('tpl-wm').content.querySelector('svg').outerHTML);
 const areaOf = id =>
   AREAS.find(a => a.id === id) || [].concat(...AREAS.map(a => a.children || [])).find(a => a.id === id);
 const taskIndex = id => ensureTask(id);
 
-function showMenu(html, small) {
-  document.body.className = 'is-menu';
+/* ---------- Bausteine der Menüseiten ---------- */
+const mhead = (title, long) =>
+  `<div class="mhead"><div class="brand">LernIgel</div><h2 class="mtitle${long ? ' long' : ''}">${title}</h2></div>`;
+const CKSVG = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+// Orb-Leisten: auf dem PC wandert der Bogen mit der Auswahl (orbArc), auf dem Handy bleiben es einfache Leisten
+const orbMenu = items =>
+  `<nav class="orbs" id="orbs">${items
+    .map(
+      o =>
+        `<a class="orow orbi" href="${o.href}"><span class="orb">${orbSvg(o.icon)}</span><span class="bar"><span class="t">${o.label}</span><span class="ar">›</span></span></a>`
+    )
+    .join('')}</nav>`;
+let orbCleanup = null;
+function orbArc() {
+  if (orbCleanup) orbCleanup();
+  orbCleanup = null;
+  const box = $('orbs');
+  if (!box) return;
+  const rows = [...box.querySelectorAll('.orbi')];
+  const n = rows.length;
+  const mq = window.matchMedia('(min-width: 1000px)');
+  let sel = 0;
+  const R = 283,
+    MAXS = 150;
+  const dx = (i, pitch) => {
+    if (n === 1) return 0; // ein einzelner Eintrag steht in der Mitte
+    if (n === 2) return 70 + (i === sel ? 40 : 0);
+    const p = Math.min(Math.max(sel, 1), n - 2);
+    const dy = Math.abs(i - p) * pitch;
+    const shift = dy >= R ? R : R - Math.sqrt(R * R - dy * dy);
+    return MAXS - Math.min(shift, MAXS);
+  };
+  function apply() {
+    const pitch = n > 1 ? rows[1].offsetTop - rows[0].offsetTop || 80 : 80;
+    rows.forEach((r, i) => {
+      r.querySelector('.bar').classList.toggle('sel', i === sel);
+      r.style.marginLeft = mq.matches && n > 1 ? dx(i, pitch) + 'px' : '';
+    });
+  }
+  const pick = i => {
+    sel = i;
+    apply();
+  };
+  rows.forEach((r, i) => {
+    r.addEventListener('mouseenter', () => pick(i));
+    r.addEventListener('focus', () => pick(i));
+  });
+  const key = e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const f = rows.indexOf(document.activeElement);
+    const t = Math.min(Math.max((f < 0 ? sel : f) + (e.key === 'ArrowDown' ? 1 : -1), 0), n - 1);
+    e.preventDefault();
+    rows[t].focus();
+  };
+  box.addEventListener('keydown', key);
+  mq.addEventListener('change', apply);
+  orbCleanup = () => mq.removeEventListener('change', apply);
+  apply();
+}
+
+function showMenu(html, extra) {
+  const daten = /^#\/daten/.test(location.hash);
+  // Lernen und Meine Daten haben wie die Aufgabe einen flachen Hintergrund ohne Y-Grafik
+  document.body.className = 'is-menu' + (daten || extra === 'lernen' ? ' flat' : '');
   calcLeave();
   $('v-task').hidden = true;
   $('v-ka').hidden = true;
   $('v-menu').hidden = false;
-  $('menu').className = 'menu' + (small ? ' small' : '');
-  const ig = igelMenuHtml();
-  $('menu').innerHTML = html.includes('</h2>')
-    ? html.replace('</h2>', '</h2>' + ig)
-    : html.includes('<div class="tiles">')
-      ? html.replace('<div class="tiles">', ig + '<div class="tiles">')
-      : html + ig;
+  $('menu').className = 'menu' + (typeof extra === 'string' ? ' ' + extra : '');
+  $('menu').innerHTML = daten && html.includes('</h2>') ? html.replace('</h2>', '</h2>' + igelMenuHtml()) : html;
   const md = $('md-btn');
-  if (md) md.hidden = /^#\/daten/.test(location.hash);
+  if (md) md.hidden = daten;
+  orbArc();
   window.scrollTo(0, 0);
 }
-// Igel auf den Menüseiten mit passendem Spruch
-const SP_MENU = {
-  start: ['Willkommen! Wollen wir üben?', 'Schön, dass Sie da sind.'],
-  fach: ["Auf geht's zum Üben!", 'Gleich geht es los.'],
-  bereich: ['Was üben wir heute?', 'Suchen Sie sich einen Bereich aus.'],
-  liste: ['Welche Aufgabe nehmen wir?', 'Suchen Sie sich eine Aufgabe aus.'],
-  daten: ['Drück mich ganz oft!']
-};
+// Leo auf Meine Daten (Spruch; fünf Tipps schalten Leos Terminal)
 function igelMenuHtml() {
-  const p0 = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const p = p0.filter((x, i) => !(i === 1 && (x === 'handelskalkulation' || x === 'kostenarten')));
-  const k =
-    p0[1] === 'kostenarten' && p0[2] === 'ueben'
-      ? 'liste'
-      : p[0] === 'daten'
-      ? 'daten'
-      : !p.length
-        ? 'start'
-        : p.length === 1
-          ? 'fach'
-          : p.length === 2
-            ? 'bereich'
-            : 'liste';
-  const pool = SP_MENU[k];
-  const say = pool[Math.floor(Math.random() * pool.length)];
-  return `<div class="igel-menu" aria-hidden="true"><span class="mini">${uniqIds(document.getElementById('tpl-wm').content.querySelector('svg').outerHTML)}</span><span class="bubble">${esc(say)}</span></div>`;
+  return `<div class="igel-menu" aria-hidden="true"><span class="mini">${leoSvg()}</span><span class="bubble">Drück mich ganz oft!</span></div>`;
 }
 (function () {
   const a = document.createElement('a');
@@ -108,7 +138,7 @@ function igelMenuHtml() {
   a.className = 'md-btn';
   a.hidden = true;
   a.innerHTML =
-    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg><span class="md-t">Meine Daten</span>';
+    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/></svg>';
   a.setAttribute('aria-label', 'Meine Daten');
   $('v-menu').appendChild(a);
 })();
@@ -117,21 +147,9 @@ function showTask() {
   $('v-menu').hidden = true;
   $('v-ka').hidden = true;
   $('v-task').hidden = false;
+  $('v-task').insertBefore($('igel-talk'), $('v-task').querySelector('main'));
   calcEnter();
   window.scrollTo(0, 0);
-}
-// Zufallsaufgaben: letzte 10 als Zahl, Balken und Punkte (grün = 100 %, gelb = teilweise, rot = 0 %),
-// darunter bei mehr als 10 Abgaben die Gesamtzeile
-function randPanel(rs) {
-  if (!rs.n) return '';
-  const last = rs.recent;
-  const ok10 = last.filter(x => x === 100).length;
-  const pc = Math.round((ok10 / last.length) * 100);
-  const dots = last
-    .map(x => `<span class="zd ${x === 100 ? 'g' : x > 0 ? 'y' : 'r'}" title="${x} %"></span>`)
-    .join('');
-  const gesamt = rs.n > last.length ? `<div class="zall">Insgesamt ${rs.ok} von ${rs.n} richtig</div>` : '';
-  return `<div class="zv" aria-label="Zufallsaufgaben"><div class="ztxt">${ok10} von ${last.length} richtig</div><div class="zbar"><i style="width:${pc}%"></i></div><div class="zdots">${dots}</div><div class="zlab">Letzte ${last.length} Zufallsaufgaben</div>${gesamt}</div>`;
 }
 const hasProgress = () => Object.keys(best).length > 0 || Object.keys(rowsByTask).length > 0;
 const saveHint = () =>
@@ -175,14 +193,13 @@ function applyImport(d) {
 }
 function showData() {
   showMenu(
-    `${backHash ? backLink(backHash, 'Zurück') : backLink('#/', 'Start')}<h2>Meine Daten</h2><div class="dt">
+    `${backHash ? backLink(backHash, 'Zurück') : backLink('#/', 'Start')}${mhead('Meine Daten')}<div class="dt">
     <div class="dtc"><h3>Mein Stand</h3><p>Ihr Stand liegt nur in diesem Browser auf Ihrem Gerät. Sichern Sie ihn als Datei, um ihn auf einem anderen Gerät zu laden oder nach dem Löschen der Browserdaten wiederherzustellen.</p>
     <div class="databox"><button class="rand" id="btn-export">Stand sichern</button><label class="linkbtn" for="file-import">Stand laden …</label><input type="file" id="file-import" accept="application/json,.json" hidden></div>
     <p class="datamsg" id="data-msg">${saveHint() ? 'Ihr Stand ist noch nicht gesichert.' : ''}</p><p class="dtn">Laden ersetzt den Stand auf diesem Gerät.</p></div>
-    <div class="dtc"><h3>Einstellungen</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-theme" aria-expanded="false">Darstellung</button><select id="sel-theme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div><p class="ex" id="ex-theme" hidden>Hell, Dunkel oder nach der Einstellung Ihres Geräts.</p></div></div></div>
+    <div class="dtc"><h3>Einstellungen</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-theme" aria-expanded="false">Darstellung</button><select id="sel-theme"><option value="auto">Automatisch</option><option value="dark">Y-Theme</option><option value="white">Y-Theme (Weiß)</option></select></div><p class="ex" id="ex-theme" hidden>Y-Theme, Y-Theme (Weiß) oder nach der Einstellung Ihres Geräts.</p></div></div></div>
     <div class="dtc dtg" id="dt-term" ${settings.terminal ? '' : 'hidden'}><h3>Leos Terminal</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-help" aria-expanded="false">Schema-Hilfe</button><button type="button" class="sw${settings.help ? ' on' : ''}" id="sw-help" role="switch" aria-checked="${!!settings.help}" aria-label="Schema-Hilfe"></button></div><p class="ex" id="ex-help" hidden>Zeigt in jeder Tabelle der Handelskalkulation den Knopf „Schema ausfüllen“. Er trägt die Bezeichnungen des Schemas ein, Vorzeichen und Beträge rechnen Sie selbst. Nur sinnvoll, wenn Sie das Schema schon können.</p></div></div></div>
-    <p class="dtn">LernIgel Version ${VERSION}</p></div>`,
-    true
+    <p class="dtn">LernIgel Version ${VERSION}</p></div>`
   );
   // Igel: 5 Tipps in 3 Sekunden schalten Leos Terminal ein oder aus
   let taps = [];
@@ -296,7 +313,231 @@ function igelSay(p) {
     '</span><span class="bubble"></span>';
   $('v-task').insertBefore(d, $('v-task').querySelector('main'));
 })();
-const backLink = (href, text) => `<div class="nav-top"><a class="linkbtn" href="${href}">‹ ${text}</a></div>`;
+const backLink = (href, text) =>
+  `<div class="nav-top"><a class="bar back" href="${href}"><span class="t">‹ ${text}</span></a></div>`;
+
+/* ---------- Namen der Aufgaben in Listen, Aufgabenkopf und Melden ---------- */
+const ZIEL = {
+  LEP: 'Listeneinkaufspreis',
+  BP: 'Bezugspreis',
+  SKP: 'Selbstkostenpreis',
+  BVP: 'Barverkaufspreis',
+  ZVP: 'Zielverkaufspreis',
+  LVP: 'Listenverkaufspreis'
+};
+// Vorwärts: „Finde den <Ziel>“ mit Weg von → nach. Rückwärts: gesucht ist der Start, der Weg läuft zurück.
+function taskInfo(areaId, id, i) {
+  const t = TASKS[taskIndex(id)];
+  const nr = 'Aufgabe ' + (i + 1);
+  if (areaId === 'vorwaerts') return { a: nr, b: 'Finde den ' + ZIEL[t.to], rte: t.from + ' → ' + t.to };
+  if (areaId === 'rueckwaerts') return { a: nr, b: 'Finde den ' + ZIEL[t.from], rte: t.to + ' → ' + t.from };
+  if (areaId === 'komplett') return { a: t.title, long: true };
+  return { a: nr, one: true };
+}
+function taskLabel(id) {
+  for (const a of AREAS)
+    for (const x of a.children || [a]) {
+      const i = x.tasks.indexOf(id);
+      if (i >= 0) return taskInfo(x.id, id, i).a;
+    }
+  return 'Zufallsaufgabe';
+}
+// Status kompakt für die Listen
+function stShort(id) {
+  const s = statusOf(id);
+  const m = /Bestwert (\d+) %/.exec(s.text);
+  return {
+    cls: s.cls === 'draft' ? 'd' : s.cls || 'o',
+    text: m ? (s.cls === 'h' ? '↻ ' : '') + m[1] + ' %' : s.text
+  };
+}
+// Rahmenliste mit Zeilen; rows: [{id, a, b, rte, one, long}]
+function listFrame(title, rows, help) {
+  const html = rows
+    .map((r, i) => {
+      const st = stShort(r.id);
+      return `<button type="button" class="bar tr${r.one ? ' one' : ''}${r.long ? ' long' : ''}" data-id="${r.id}"><span class="n">${i + 1}</span><span class="tx"><span class="a">${esc(r.a)}</span>${r.b ? `<span class="b">${esc(r.b)}</span>` : ''}</span><span class="rt"><span class="s ${st.cls}">${st.text}</span>${r.rte ? `<span class="rte">${r.rte}</span>` : ''}</span></button>`;
+    })
+    .join('');
+  return `<div class="frame"><div class="fh">${esc(title)}<small>${rows.length} Aufgaben</small></div><div class="tl two" style="--rows:${Math.ceil(rows.length / 2)}">${html}</div>${help ? '<div class="ft legend-h">↻ = Lösung aufgedeckt</div>' : ''}</div>`;
+}
+function listClicks(base) {
+  $('menu')
+    .querySelectorAll('.tr[data-id]')
+    .forEach(b =>
+      b.addEventListener('click', () => {
+        location.hash = base + '/' + b.dataset.id;
+      })
+    );
+}
+
+/* ---------- Zufallsaufgaben: Auswahl der Aufgabenarten (wird im Browser gemerkt) ---------- */
+const ZUF_KEY = 'ksk-lernigel-zufall';
+function zufallLoad() {
+  let z = {};
+  try {
+    z = JSON.parse(localStorage.getItem(ZUF_KEY) || '{}') || {};
+  } catch (e) {}
+  const kz = z.kz || {};
+  return {
+    vorwaerts: z.vorwaerts !== false,
+    rueckwaerts: z.rueckwaerts !== false,
+    komplett: z.komplett !== false,
+    kz: KZ_AREAS.map(a => kz[a.id] !== false)
+  };
+}
+function zufallSave(z) {
+  const kz = {};
+  KZ_AREAS.forEach((a, i) => (kz[a.id] = z.kz[i]));
+  try {
+    localStorage.setItem(
+      ZUF_KEY,
+      JSON.stringify({ vorwaerts: z.vorwaerts, rueckwaerts: z.rueckwaerts, komplett: z.komplett, kz })
+    );
+  } catch (e) {}
+}
+const zufallOk = z => z.vorwaerts || z.rueckwaerts || z.komplett || z.kz.some(Boolean);
+// Adresse der nächsten Zufallsaufgabe nach der gemerkten Auswahl
+function zufallHash() {
+  const z = zufallLoad();
+  const arten = [];
+  if (z.vorwaerts) arten.push('vorwaerts');
+  if (z.rueckwaerts) arten.push('rueckwaerts');
+  if (z.kz.some(Boolean)) arten.push('kennzahlen');
+  if (z.komplett) arten.push('komplett');
+  if (!arten.length) return HKB;
+  const ar = arten[Math.floor(Math.random() * arten.length)];
+  const erlaubt = KZ_AREAS.filter((a, i) => z.kz[i]).map(a => a.id);
+  return HKU + '/' + ar + '/' + randomTaskId(ar, erlaubt);
+}
+
+/* ---------- Handelskalkulation: Aufklappmenü (immer nur ein Bereich offen) ---------- */
+let hkOpen = '';
+let hkKzU = false; // Üben › Kennzahlen aufgeklappt
+let hkKzZ = false; // Zufallsaufgaben › Kennzahlen aufgeklappt
+const l2link = (href, label, pg, extra) =>
+  `<div class="sr"><a class="bar l2" href="${href}"><span class="dot"></span><span class="t">${label}</span>${pg ? `<span class="pg">${pg}</span>` : ''}${extra || ''}</a></div>`;
+const done = ids => ids.filter(id => best[id] != null).length + ' von ' + ids.length;
+function hkHtml() {
+  const z = zufallLoad();
+  const l1 = (key, icon, label, sub) =>
+    `<div class="orow"><span class="orb">${orbSvg(icon)}</span><button type="button" class="bar l1${hkOpen === key ? ' sel' : ''}" data-open="${key}" aria-expanded="${hkOpen === key}"><span class="t">${label}</span><span class="ar">${hkOpen === key ? '▾' : '▸'}</span></button></div>${hkOpen === key ? sub : ''}`;
+  const lern =
+    '<div class="grp" style="--lb:25px">' +
+    l2link(HKB + '/lernen/einfuehrung', 'Einführung') +
+    l2link(HKB + '/lernen/schema', 'Schema') +
+    l2link(HKB + '/lernen/kennzahlen', 'Kennzahlen') +
+    '</div>';
+  const kzU =
+    '<div class="grp g3" style="--lb:22px">' +
+    KZ_AREAS.map(a => {
+      const t = FIXED[a.id];
+      return `<div class="sr"><a class="bar l3" href="${HKU}/${a.id}"><span class="t">${esc(a.name)}</span><span class="pg">${done(t)}</span></a></div>`;
+    }).join('') +
+    '</div>';
+  const kzIds = [].concat(...KZ_AREAS.map(a => FIXED[a.id]));
+  const ueb =
+    '<div class="grp" style="--lb:25px">' +
+    l2link(HKU + '/vorwaerts', 'Vorwärts', done(FIXED.vorwaerts)) +
+    l2link(HKU + '/rueckwaerts', 'Rückwärts', done(FIXED.rueckwaerts)) +
+    `<div class="sr"><button type="button" class="bar l2" data-kzu><span class="dot"></span><span class="t">Kennzahlen</span><span class="pg">${done(kzIds)}</span><span class="tg">${hkKzU ? '▾' : '▸'}</span></button></div>` +
+    (hkKzU ? kzU : '') +
+    l2link(HKU + '/komplett', 'Komplettaufgaben', done(FIXED.komplett)) +
+    '</div>';
+  const cb = (on, attrs, label, pg, tg) =>
+    `<div class="sr"><div class="bar l2"><button type="button" class="cb${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${label}" ${attrs}>${on ? CKSVG : ''}</button><span class="t">${label}</span>${pg ? `<span class="pg">${pg}</span>` : ''}${tg || ''}</div></div>`;
+  const kzn = z.kz.filter(Boolean).length;
+  const kzAll = kzn === KZ_AREAS.length;
+  const kzZ =
+    '<div class="grp g3" style="--lb:22px">' +
+    KZ_AREAS.map((a, i) => {
+      const on = z.kz[i];
+      return `<div class="sr"><div class="bar l3"><button type="button" class="cb${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" aria-label="${esc(a.name)}" data-zkz="${i}">${on ? CKSVG : ''}</button><span class="t">${esc(a.name)}</span></div></div>`;
+    }).join('') +
+    '</div>';
+  const ok = zufallOk(z);
+  const zuf =
+    '<div class="grp" style="--lb:25px">' +
+    cb(z.vorwaerts, 'data-z="vorwaerts"', 'Vorwärts') +
+    cb(z.rueckwaerts, 'data-z="rueckwaerts"', 'Rückwärts') +
+    `<div class="sr"><div class="bar l2"><button type="button" class="cb${kzAll ? ' on' : ''}" role="checkbox" aria-checked="${kzAll}" aria-label="Alle Kennzahlen" data-zkzall>${kzAll ? CKSVG : ''}</button><button type="button" class="t tbtn" data-kzz>Kennzahlen</button><span class="pg">${kzn} von ${KZ_AREAS.length}</span><span class="tg">${hkKzZ ? '▾' : '▸'}</span></div></div>` +
+    (hkKzZ ? kzZ : '') +
+    cb(z.komplett, 'data-z="komplett"', 'Komplettaufgaben') +
+    '</div>' +
+    (ok
+      ? '<div class="zst"><button type="button" class="bar start sel" data-zstart><span class="pl"></span><span class="t">Aufgabe starten</span></button></div>'
+      : '<div class="zst"><div class="bar start off"><span class="t">Nanu? Sie haben noch keine Aufgabenart ausgewählt. Bitte schalten Sie mindestens eine ein.</span></div></div>');
+  return (
+    `${backLink('#/ksk', 'Thema')}${mhead('Handelskalkulation')}<div class="acc">` +
+    l1('lernen', 'bulb', 'Lernen', lern) +
+    l1('ueben', 'book', 'Üben', ueb) +
+    l1('zufall', 'dice', 'Zufallsaufgaben', zuf) +
+    `</div>${saveHint()}`
+  );
+}
+function showHk() {
+  showMenu(hkHtml());
+  const m = $('menu');
+  const again = () => {
+    const y = window.scrollY;
+    showMenu(hkHtml());
+    hkBind();
+    window.scrollTo(0, y);
+  };
+  function hkBind() {
+    const mm = $('menu');
+    mm.querySelectorAll('[data-open]').forEach(b =>
+      b.addEventListener('click', () => {
+        hkOpen = hkOpen === b.dataset.open ? '' : b.dataset.open;
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-kzu]').forEach(b =>
+      b.addEventListener('click', () => {
+        hkKzU = !hkKzU;
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-kzz]').forEach(b =>
+      b.addEventListener('click', () => {
+        hkKzZ = !hkKzZ;
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-z]').forEach(b =>
+      b.addEventListener('click', () => {
+        const z = zufallLoad();
+        z[b.dataset.z] = !z[b.dataset.z];
+        zufallSave(z);
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-zkz]').forEach(b =>
+      b.addEventListener('click', () => {
+        const z = zufallLoad();
+        z.kz[+b.dataset.zkz] = !z.kz[+b.dataset.zkz];
+        zufallSave(z);
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-zkzall]').forEach(b =>
+      b.addEventListener('click', () => {
+        const z = zufallLoad();
+        const an = !z.kz.every(Boolean);
+        z.kz = z.kz.map(() => an);
+        zufallSave(z);
+        again();
+      })
+    );
+    mm.querySelectorAll('[data-zstart]').forEach(b =>
+      b.addEventListener('click', () => {
+        location.hash = zufallHash();
+      })
+    );
+  }
+  hkBind();
+  void m;
+}
 
 let backHash = '';
 function route() {
@@ -309,14 +550,16 @@ function route() {
   }
   if (parts[0] !== 'ksk') {
     showMenu(
-      `<div class="wm-box">${wordmark()}</div><p class="sub">Kostenlos üben, ohne Konto</p><div class="tiles">${tileHtml({ href: '#/ksk', icon: 'coin', label: 'Kaufmännische Steuerung und Kontrolle', small: true })}</div>${saveHint()}<a class="linkbtn" href="#/daten">Meine Daten</a><p class="hinweis">Hinweis: LernIgel ist ein Übungsprogramm und kann Fehler enthalten. Verlassen Sie sich nicht allein darauf, und prüfen Sie bei Zweifeln Ihre Unterlagen oder fragen Sie Ihre Lehrkraft.</p>`
+      `<div class="leo-top">${leoSvg()}</div><div class="wm">Lern<i>Igel</i></div><p class="sub">Kostenlos üben, ohne Konto</p>${orbMenu([{ href: '#/ksk', icon: 'coin', label: 'Kaufmännische Steuerung und Kontrolle' }])}${saveHint()}<p class="hinweis">Hinweis: LernIgel ist ein Übungsprogramm und kann Fehler enthalten. Verlassen Sie sich nicht allein darauf, und prüfen Sie bei Zweifeln Ihre Unterlagen oder fragen Sie Ihre Lehrkraft.</p>`
     );
     return;
   }
   if (parts.length === 1) {
     showMenu(
-      `${backLink('#/', 'Start')}<div class="wm-box">${wordmark()}</div><h2>Kaufmännische Steuerung und Kontrolle</h2><div class="tiles">${tileHtml({ href: HKB, icon: 'pct', label: 'Handelskalkulation', small: true })}${tileHtml({ href: KAB, icon: 'tag', label: 'Kostenarten' })}</div>${saveHint()}`,
-      true
+      `${backLink('#/', 'Start')}${mhead('Kaufmännische Steuerung und Kontrolle', true)}${orbMenu([
+        { href: HKB, icon: 'pct', label: 'Handelskalkulation' },
+        { href: KAB, icon: 'tag', label: 'Kostenarten' }
+      ])}${saveHint()}`
     );
     return;
   }
@@ -329,10 +572,7 @@ function route() {
     return;
   }
   if (parts.length === 2) {
-    showMenu(
-      `${backLink('#/ksk', 'Thema')}<div class="wm-box">${wordmark()}</div><h2>Handelskalkulation</h2><div class="tiles">${tileHtml({ href: HKB + '/lernen', icon: 'bulb', label: 'Lernen' })}${tileHtml({ href: HKU, icon: 'book', label: 'Üben' })}${tileHtml({ soon: true, icon: 'check', label: 'Teste dich', tag: 'Bald' })}</div>`,
-      true
-    );
+    showHk();
     return;
   }
   if (parts[2] === 'lernen') {
@@ -342,26 +582,9 @@ function route() {
   // ab hier gilt die bisherige Aufteilung (ksk / ueben / Bereich / Aufgabe) ohne die Themenebene
   parts.splice(1, 1);
   if (parts[1] === 'ueben' && parts.length === 2) {
-    const tiles =
-      AREAS.map(a => {
-        const d = a.tasks.filter(id => best[id] != null).length;
-        return tileHtml({
-          href: HKU + '/' + a.id,
-          icon: a.icon,
-          label: a.name,
-          small: a.name.length > 12,
-          tag: a.tasks.length ? d + ' von ' + a.tasks.length + ' bearbeitet' : 'folgt'
-        });
-      }).join('');
-    showMenu(
-      `${backLink(HKB, 'Handelskalkulation')}<h2>Was möchten Sie üben?</h2><div class="tiles">${tiles}</div><div class="randbox"><button class="rand" id="btn-rand">Zufällige Aufgabe aus Vorwärts, Rückwärts und Kennzahlen</button></div>${saveHint()}`,
-      true
-    );
-    $('btn-rand').addEventListener('click', () => {
-      const ids = ['vorwaerts', 'rueckwaerts', 'kennzahlen'];
-      const ar = ids[Math.floor(Math.random() * ids.length)];
-      location.hash = HKU + '/' + ar + '/' + randomTaskId(ar);
-    });
+    hkOpen = 'ueben';
+    hkKzU = false;
+    showHk();
     return;
   }
   const area = areaOf(parts[2]);
@@ -370,59 +593,22 @@ function route() {
     return;
   }
   if (parts.length === 3 && area.children) {
-    const tiles = area.children
-      .map(a => {
-        const d = a.tasks.filter(id => best[id] != null).length;
-        return tileHtml({
-          href: HKU + '/' + a.id,
-          icon: a.icon,
-          label: a.name.replace(/(zuschlag|faktor|spanne)$/, '&shy;$1'),
-          small: a.name.length > 12,
-          tag: d + ' von ' + a.tasks.length + ' bearbeitet'
-        });
-      })
-      .join('');
-    const rs = randStats(area.id);
-    showMenu(
-      `${backLink(HKU, 'Bereiche')}<h2>${esc(area.name)}</h2><div class="tiles">${tiles}</div><div class="randbox"><button class="rand" id="btn-rand">Zufällige Aufgabe aus allen Kennzahlen</button>${randPanel(rs)}</div>${saveHint()}`,
-      true
-    );
-    $('btn-rand').addEventListener('click', () => {
-      location.hash = HKU + '/' + area.id + '/' + randomTaskId(area.id);
-    });
+    hkOpen = 'ueben';
+    hkKzU = true;
+    showHk();
     return;
   }
   if (parts.length === 3) {
-    const list = area.tasks
-      .map((id, i) => {
-        const t = TASKS[taskIndex(id)];
-        const st = statusOf(id);
-        return `<li><button data-id="${id}"><span class="nr">${i + 1}</span><span class="tt">${esc(t.title)}</span><span class="st ${st.cls}">${st.text}</span></button></li>`;
-      })
-      .join('');
-    const rs = randStats(area.id);
+    const rows = area.tasks.map((id, i) => Object.assign({ id }, taskInfo(area.id, id, i)));
     showMenu(
-      (area.parent
-        ? backLink(HKU + '/' + area.parent, 'Kennzahlen')
-        : backLink(HKU, 'Bereiche')) +
-        `<h2>${esc(area.name)}</h2>` +
+      (area.parent ? backLink(HKU + '/' + area.parent, 'Kennzahlen') : backLink(HKU, 'Üben')) +
         (area.tasks.length
-          ? `<ul class="tasklist">${list}</ul>${area.tasks.some(id => prog.help[id]) ? '<p class="legend-h"><span class="st h">↻ gelb</span> mit aufgedeckter Lösung erreicht</p>' : ''}<div class="randbox"><button class="rand" id="btn-rand">Zufällige Aufgabe</button>${randPanel(rs)}</div>`
-          : '<p class="sub" style="margin:0">Die Aufgaben dieses Bereichs folgen.</p>'),
-      true
+          ? listFrame(area.name, rows, area.tasks.some(id => prog.help[id]))
+          : '<p class="sub">Die Aufgaben dieses Bereichs folgen.</p>') +
+        saveHint(),
+      'wide'
     );
-    $('menu')
-      .querySelectorAll('.tasklist button')
-      .forEach(b =>
-        b.addEventListener('click', () => {
-          location.hash = HKU + '/' + area.id + '/' + b.dataset.id;
-        })
-      );
-    const r = $('btn-rand');
-    if (r)
-      r.addEventListener('click', () => {
-        location.hash = HKU + '/' + area.id + '/' + randomTaskId(area.id);
-      });
+    listClicks(HKU + '/' + area.id);
     return;
   }
   const i = taskIndex(parts[3]);
@@ -443,7 +629,9 @@ function route() {
   igelSay(null);
   const sub = areaOf(TASKS[i].area) || area;
   $('hd-title').textContent = sub.name;
-  document.title = 'LernIgel – ' + sub.name + ': ' + TASKS[i].title;
+  const lab = taskLabel(TASKS[i].id);
+  $('task-head').textContent = lab;
+  document.title = 'LernIgel – ' + sub.name + ': ' + lab;
   renderAll();
 }
 $('btn-back').addEventListener('click', () => {
