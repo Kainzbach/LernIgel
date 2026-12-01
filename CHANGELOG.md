@@ -1,5 +1,20 @@
 # Änderungen
 
+## 1.6.1 (2026-12-01)
+
+Behoben:
+
+- Bruchstrich in den Kennzahl-Aufgaben: wieder eine dünne Linie statt einer großen Leiste
+- Auswertung bei Kennzahl-Aufgaben (Zähler, Nenner, Ergebnis mit ✓ und ✗) war nicht zu sehen, jetzt wieder sichtbar
+- Musterweg: Nach „Musterweg zeigen“ erscheinen wieder alle Zeilen mit den Rechnungen
+- Taschenrechner: Die Zahlenanzeige hat wieder einen eigenen Hintergrund (Y-Theme und Y-Theme (Weiß))
+
+Geändert:
+
+- Rückwärts-Aufgaben: Die Soll-Liste in der Auswertung läuft in Rechenrichtung, vom Listenverkaufspreis (LVP) bis zum Listeneinkaufspreis (LEP)
+- Auswertungsliste: Hinter dem Namen steht nur noch die Abkürzung (z. B. LVP, KR, ZVP), nicht mehrere Schreibweisen
+- Dialog „Lösung aufdecken?“: Der Knopf „Aufdecken“ ist ausgegraut, solange er noch gesperrt ist
+
 ## 1.6.0 (2026-12-01)
 
 Neu:

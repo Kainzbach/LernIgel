@@ -5,6 +5,16 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.6.1',
+    punkte: [
+      'Der Bruchstrich in den Kennzahl-Aufgaben ist wieder eine dünne Linie.',
+      'Die Auswertung bei Kennzahl-Aufgaben (Zähler, Nenner, Ergebnis) und der Musterweg sind wieder vollständig zu sehen.',
+      'Die Zahlenanzeige im Taschenrechner hat wieder einen eigenen Hintergrund.',
+      'Bei Rückwärts-Aufgaben läuft die Auswertung vom Listenverkaufspreis bis zum Listeneinkaufspreis. Hinter den Namen steht nur noch die Abkürzung.',
+      'Der Knopf „Aufdecken“ ist ausgegraut, solange er noch gesperrt ist.'
+    ]
+  },
+  {
     v: '1.6.0',
     punkte: [
       'Neues Y-Theme in Dunkelgrün mit neuem Hintergrund (Kugel, Y und Strahlen). Es ersetzt die Darstellung „Dunkel“.',
