@@ -7,12 +7,11 @@ const NEUES = [
   {
     v: '1.6.0',
     punkte: [
-      'Neues Y-Theme in Dunkelgrün mit neuem Hintergrund. Es ersetzt die Darstellung „Dunkel“.',
-      'Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün. Zu wählen in „Meine Daten“.',
-      'Neuer Hintergrund mit Kugel, Y und Strahlen. Menüs, Aufgaben und die Auswertung sind überarbeitet, auch bei Kostenarten.',
-      'Lernen › Kennzahlen hat einen neuen Reiter „Formelblatt“ mit Vorschau. Das Blatt lässt sich vergrößern, speichern und drucken.',
-      'Auf dem Formelblatt steht jetzt ein QR-Code zu lernigel.de und die Adresse, an die man Fehler melden kann.',
-      'Die Häkchen in den Auswahlkästchen sind besser zu sehen.'
+      'Neues Y-Theme in Dunkelgrün mit neuem Hintergrund (Kugel, Y und Strahlen). Es ersetzt die Darstellung „Dunkel“.',
+      'Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün. Zu wählen in „Meine Daten“. Wer „Hell“ hatte, bekommt dieses Theme.',
+      'Lernen › Kennzahlen hat einen neuen Reiter „Formelblatt“ mit Vorschau. Das Blatt lässt sich vergrößern, speichern und drucken. Es hat jetzt einen QR-Code zu lernigel.de und einen Hinweis, wohin man Fehler melden kann.',
+      'Menüs, Aufgaben, Auswertung und Kostenarten sind überarbeitet. Lernen und Meine Daten haben einen ruhigen, flachen Hintergrund.',
+      'Die Häkchen in den Auswahlkästchen sind gut sichtbar.'
     ]
   },
   {

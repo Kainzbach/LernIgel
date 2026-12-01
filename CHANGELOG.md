@@ -2,18 +2,25 @@
 
 ## 1.6.0 (2026-12-01)
 
-- Neues Y-Theme: dunkelgrüne Gestaltung mit Limette als Akzent, Menü-Hintergrund mit Kugel und Strahlen. Es ersetzt die bisherige Darstellung „Dunkel“
-- Neu: Y-Theme (Weiß), dieselbe Gestaltung in Weiß und Grün, mit eigenem hellen Hintergrund. In „Meine Daten“ unter Darstellung wählbar. Wer vorher „Hell“ gewählt hatte, bekommt Y-Theme (Weiß). Alle Farben stehen als Variablen (`css/y.css`, `css/y-white.css`), weitere Themes sind ein weiterer Farbblock
-- Neuer Hintergrund der Menüseiten mit Kugel, Y und Strahlen (Quer- und Hochformat), im Y-Theme (Weiß) als helle Fassung. Lernen, Meine Daten und die Aufgaben haben einen ruhigen, flachen Hintergrund
-- Menüs überarbeitet: Start zentriert, Aufklappmenü bündig, Auswahlkreis mit Bogen, runde Zurück-Knöpfe, „Stand sichern“ abgerundet
-- Aufgaben überarbeitet: Auswertungsliste, einheitliches Ende der Auswertung (Hinweis vor der Erklärung), „halb richtig“ gelb umrandet, Eingabefelder in den Farben des Themes, Aufdecken-Fenster
-- Kostenarten: Aufdecken-Fenster pro Beispiel, Leo wie in der Handelskalkulation
-- Lernen › Kennzahlen: Neuer Reiter „Formelblatt“ neben „Kennzahlen“. Man wählt die Version (Y-Theme oder Y-Theme (Weiß)), sieht eine Vorschau, vergrößert sie per Klick (schließen mit X, Klick daneben oder Esc) und kann das Blatt speichern oder drucken. Der Link „Formelblatt als PDF“ in den Kennzahlen öffnet den Reiter. Das Hell-PDF entfällt (liegt unter `archiv/hell-1.5.6/`)
-- Formelblatt: Neue Kachel mit Leo, QR-Code und „Lernen wir weiter!“, in der Fußzeile die Adresse lernigel.de und der Hinweis, Fehler an support@lernigel.de zu melden. Beide Adressen sind im PDF anklickbar
-- Die Häkchen in den Auswahlkästchen (zum Beispiel bei den Zufallsaufgaben) sind in beiden Themes gut sichtbar
-- Behoben: In `css/lernen.css` fehlte eine schließende Klammer, dadurch griffen Regeln am Handy nicht richtig (zum Beispiel die Vierer-Gruppen in einer Spalte)
-- Melden: Die Angabe „Darstellung“ nennt Y-Theme oder Y-Theme (Weiß)
-- Intern: Die Dateien `s5_*.png` sind aus dem Repo entfernt, Testbilder werden nicht mehr eingecheckt
+Neu:
+
+- Y-Theme: dunkelgrüne Gestaltung mit Limette als Akzent, ersetzt die bisherige Darstellung „Dunkel“. Neuer Hintergrund mit Kugel, Y und Strahlen (Quer- und Hochformat)
+- Y-Theme (Weiß): dieselbe Gestaltung in Weiß und Grün, mit eigenem hellem Hintergrund. Auswahl in „Meine Daten“. Wer „Hell“ hatte, bekommt Y-Theme (Weiß)
+- Lernen › Kennzahlen: neuer Reiter „Formelblatt“ mit Vorschau, Vergrößern, Speichern und Drucken
+- Formelblätter in beiden Versionen, mit Leo, QR-Code zu lernigel.de und Hinweis, Fehler an support@lernigel.de zu melden
+
+Überarbeitet: (Y-Theme und Y-Theme (Weiß))
+
+- Menüs: Start zentriert, Aufklappmenü und Auswahlkreis mit Bogen, Zurück-Knöpfe rund, „Stand sichern“ abgerundet
+- Aufgaben: Auswertungsliste, einheitliches Ende der Auswertung (Hinweis vor Erklärung), „halb richtig“ gelb umrandet, Eingabefelder in Y-Farben, Aufdecken-Fenster
+- Kostenarten: Aufdecken-Fenster pro Beispiel und Leo wie in der Handelskalkulation
+- Lernen und Meine Daten haben wie die Aufgaben einen ruhigen, flachen Hintergrund
+- Häkchen in den Auswahlkästchen sind gut sichtbar
+
+Behoben:
+
+- Fehlende Klammer in lernen.css (Layout am Handy)
+- Fehlerhafte Farbverweise im Y-Theme
 
 ## 1.5.6 (2026-11-30)
 
