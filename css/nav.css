@@ -880,8 +880,8 @@ body.is-menu #igel-talk {
   }
 }
 
-/* Auswertung als Liste (js/render.js, rlBuild); die Tabelle bleibt versteckt als Datenquelle */
-table.res {
+/* Auswertung als Liste (js/render.js, rlBuild); die Tabelle in #res-table-wrap bleibt versteckt als Datenquelle (Kennzahlen- und Musterweg-Tabellen bleiben sichtbar) */
+#res-table-wrap table.res {
   display: none;
 }
 #res-list {

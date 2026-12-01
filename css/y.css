@@ -385,7 +385,7 @@ html[data-theme='dark'] .calc {
   box-shadow: 0 10px 40px var(--yk-a0-0-0-0-6);
 }
 html[data-theme='dark'] .calc .disp {
-  background: var(--yk-06180c);
+  background: var(--yk-03100a);
   color: var(--ink);
 }
 html[data-theme='dark'] .calc .keys button {
@@ -491,4 +491,25 @@ html[data-theme='dark'] header .back {
 }
 html[data-theme='dark'] .menu.lernen .bar.back .t {
   color: var(--y-acc);
+}
+
+/* Bruchstrich in den Kennzahl-Aufgaben: dünne Linie (nicht die Menü-Leiste .bar) */
+html[data-theme='dark'] .frac .parts .bar {
+  height: 0;
+  min-height: 0;
+  display: block;
+  clip-path: none;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  margin: 6px 0;
+}
+html[data-theme='dark'] .frac .parts .bar::before {
+  display: none;
+}
+/* Bestätigen-Knopf im Dialog, solange er noch gesperrt ist: ausgegraut */
+html[data-theme='dark'] #dlg-yes:disabled {
+  opacity: 0.4;
+  filter: saturate(0.4);
+  cursor: not-allowed;
 }

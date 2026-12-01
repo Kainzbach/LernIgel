@@ -515,7 +515,7 @@ function buildRowsHtml(items) {
     .map(it => {
       RV = false;
       const sc = Object.assign({}, SCH[it.key], { sign: it.sg || SCH[it.key].sign });
-      const soll = `<strong>${esc(signLabel(sc.sign) === '=' ? '=' : signLabel(sc.sign))}</strong> ${esc(sc.alias[0])}<br><span class="muted">${esc(sc.alias.slice(1).join(' / '))}</span>`;
+      const soll = `<strong>${esc(signLabel(sc.sign) === '=' ? '=' : signLabel(sc.sign))}</strong> ${esc(sc.alias[0])}<br><span class="muted">${esc(sc.alias.slice(1).find(x => /^[A-ZÄÖÜ]{2,4}$/.test(x)) || '')}</span>`;
       if (it.missing)
         return `<tr class="missing"><td>${soll}${HIDE ? ((RV = true), rvBtn()) : ''}</td><td class="t-bad" data-l="Bezeichnung">Zeile fehlt</td><td data-l="Vz">${rvw('<strong class="t-bad">' + esc(signLabel(sc.sign)) + '</strong>') || ''}</td><td data-l="Betrag">${rvw('<span class="t-bad">richtig:</span> ' + fmt(it.tv))}</td><td data-l="Reihenfolge">–</td><td data-l="Prozent">–</td></tr>`;
       const signCell = it.signOk
@@ -589,7 +589,9 @@ function makeResult(task) {
   RV = false;
   const res = evaluate(task);
   res.pending = false;
-  res.rowsHtml = buildRowsHtml(res.items);
+  // Rückwärts-Aufgaben: Die Soll-Liste läuft in Rechenrichtung, also vom Listenverkaufspreis nach oben zum Einkauf
+  const backwards = task.dirOf && res.items.length > 1 && res.items.every(it => task.dirOf(it.key) === 'r');
+  res.rowsHtml = buildRowsHtml(backwards ? res.items.slice().reverse() : res.items);
   const ft = task.parts.find(p => p.table);
   const vrH = buildVrHtml(res.vrItems, ft && ft.label);
   const kwHtml = t => {
