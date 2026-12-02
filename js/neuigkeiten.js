@@ -5,6 +5,15 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.6.2',
+    punkte: [
+      'Lernen › Schema: Mit „⇅ Drehen“ sehen Sie das Schema von beiden Seiten. Rückwärts beginnt jetzt oben beim Listenverkaufspreis.',
+      'Neu in „Meine Daten“: Navigation mit Zurück-Knopf oder Pfad. Mit dem Pfad springen Sie am PC mit einem Klick auf jede Ebene.',
+      'Taschenrechner: Die Taste „→ Feld“ setzt das Ergebnis in das zuletzt gewählte Feld ein.',
+      '„Melden“ verdeckt bei offenem Taschenrechner nicht mehr den Knopf „Fertig“.'
+    ]
+  },
+  {
     v: '1.6.1',
     punkte: [
       'Der Bruchstrich in den Kennzahl-Aufgaben ist wieder eine dünne Linie.',

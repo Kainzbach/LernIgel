@@ -1,5 +1,18 @@
 # Änderungen
 
+## 1.6.2 (2026-12-02)
+
+Neu:
+
+- Lernen › Schema: Knopf „⇅ Drehen“ bei Vorwärts, Rückwärts und Differenz. Das Schema lässt sich von beiden Seiten betrachten. Startansicht: Vorwärts und Differenz von LEP bis LVP, Rückwärts von LVP bis LEP
+- Pfad: In „Meine Daten“ unter „Navigation“ wählbar (Zurück oder Pfad). Am PC steht oben der Pfad, jede Ebene ist mit einem Klick erreichbar
+- Taschenrechner: Taste „→ Feld“ fügt das Ergebnis in das zuletzt gewählte Eingabefeld ein
+
+Geändert:
+
+- „Melden“ sitzt bei offenem Taschenrechner links daneben und verdeckt „Fertig“ nicht mehr
+- Lizenz: Ab dieser Version GPL v3 (bis 1.6.1 MIT)
+
 ## 1.6.1 (2026-12-01)
 
 Behoben:
