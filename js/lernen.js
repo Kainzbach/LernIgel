@@ -8,7 +8,7 @@ const LN_PDF = {
   y: { name: 'Y-Theme', pdf: 'assets/formelblatt-y.pdf', img: 'assets/formelblatt-y.webp' },
   weiss: { name: 'Y-Theme (Weiß)', pdf: 'assets/formelblatt-weiss.pdf', img: 'assets/formelblatt-weiss.webp' }
 };
-const lnState = { form: 'vorwaerts', bsp: { vorwaerts: -1, rueckwaerts: -1, differenz: -1 }, kzBsp: {}, kz: '', card: '', tab: 'kz', pdf: 'y' };
+const lnState = { form: 'vorwaerts', bsp: { vorwaerts: -1, rueckwaerts: -1, differenz: -1 }, kzBsp: {}, kz: '', card: '', tab: 'kz', pdf: 'y', flip: {} };
 // Hervorgehobene Ergebniszeile je Form
 const LN_HL = { vorwaerts: 'LVP', rueckwaerts: 'LEP', differenz: 'G' };
 
@@ -266,8 +266,11 @@ function lnRows(b) {
 }
 const lnDirTxt = { v: '<span class="up">↓ von oben</span>', r: '<span class="dn">↑ von unten</span>', g: '<b>= BVP − SKP</b>' };
 const LN_VPNOTE = 'nur angeben, wenn sie vorkommt';
+// Ansicht des Schemas: Vorwärts und Differenz von LEP nach LVP, Rückwärts von LVP nach LEP; „⇅ Drehen“ kehrt die Reihenfolge um.
+const lnRev = form => (form === 'rueckwaerts') !== !!lnState.flip[form];
+const lnRowsV = b => (lnRev(b.form) ? lnRows(b).slice().reverse() : lnRows(b));
 function lnTable(b, hover) {
-  const rows = lnRows(b);
+  const rows = lnRowsV(b);
   const diff = b.form === 'differenz';
   let h = `<table class="ln-t"><thead><tr><th class="vz">VZ</th><th class="l">Bezeichnung</th><th class="l">Abk.</th><th>%</th><th>%</th><th>Betrag in €</th>${diff ? '<th class="l">Gerechnet</th>' : ''}</tr></thead><tbody>`;
   rows.forEach(r => {
@@ -277,10 +280,11 @@ function lnTable(b, hover) {
   return h + '</tbody></table>';
 }
 function lnCards(b) {
-  const rows = lnRows(b);
+  const rows = lnRowsV(b);
+  const up = lnRev(b.form) ? '↑' : '↓', dn = lnRev(b.form) ? '↓' : '↑';
   let h = '<div class="ln-cards">';
   rows.forEach(r => {
-    const tag = b.form === 'differenz' ? `<small class="${r.dir === 'v' ? 'up' : r.dir === 'r' ? 'dn' : ''}">${r.dir === 'v' ? '↓ von oben gerechnet' : r.dir === 'r' ? '↑ von unten gerechnet' : '= BVP − SKP'}</small>` : '';
+    const tag = b.form === 'differenz' ? `<small class="${r.dir === 'v' ? 'up' : r.dir === 'r' ? 'dn' : ''}">${r.dir === 'v' ? up + ' von oben gerechnet' : r.dir === 'r' ? dn + ' von unten gerechnet' : '= BVP − SKP'}</small>` : '';
     const vpn = r.vp ? `<small>${LN_VPNOTE}</small>` : '';
     const pc = [r.p1, r.p2].filter(Boolean).map(x => x + ' %').join(' | ');
     const opt = r.vp && !r.amt;
@@ -294,8 +298,9 @@ function lnSchemaBody(form) {
   const b = lnCur(form);
   const sel = [-1, 0, 1].map(n => `<button type="button" class="ln-tab${n === i ? ' on' : ''}" data-ln="bsp" data-form="${form}" data-n="${n}">${n < 0 ? 'Ohne Beispiel' : 'Beispiel ' + (n + 1)}</button>`).join('');
   const hint = (i < 0 ? 'Das Schema ohne Zahlen. Wählen Sie ein Beispiel, dann füllt sich die Tabelle. ' : `Die Zahlen zeigen Beispiel ${i + 1}. `) + 'Fahren Sie mit der Maus über eine Zeile oder tippen Sie darauf, dann erscheint die Erklärung.';
+  const flip = `<button type="button" class="ln-tab ln-flip${lnState.flip[form] ? ' on' : ''}" data-ln="flip" data-form="${form}" aria-pressed="${!!lnState.flip[form]}" title="Reihenfolge der Zeilen umdrehen">⇅ Drehen</button>`;
   return (
-    `<div class="ln-tabs">${sel}</div>` +
+    `<div class="ln-tabs">${sel}${flip}</div>` +
     (i >= 0 ? `<div class="ln-box"><p class="ln-task">${esc(b.text.replace('{{firma}}', FIRMA))}</p></div>` : '') +
     `<p class="ln-hint">${hint}</p>` +
     `<div class="ln-split"><div class="ln-tw">${lnTable(b, true)}</div><div class="ln-side"><div class="ln-bub" id="ln-bub" hidden></div></div></div>${lnCards(b)}`
@@ -621,6 +626,10 @@ document.addEventListener('click', ev => {
       b.setAttribute('aria-selected', on);
     });
     window.scrollTo({ top: 0 });
+  } else if (a === 'flip') {
+    lnState.flip[t.dataset.form] = !lnState.flip[t.dataset.form];
+    lnState.card = '';
+    $('ln-bsp').innerHTML = lnSchemaBody(t.dataset.form);
   } else if (a === 'bsp') {
     lnState.bsp[t.dataset.form] = +t.dataset.n;
     lnState.card = '';

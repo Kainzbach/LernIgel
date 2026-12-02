@@ -513,3 +513,36 @@ html[data-theme='dark'] #dlg-yes:disabled {
   filter: saturate(0.4);
   cursor: not-allowed;
 }
+
+/* Taschenrechner: „→ Feld“ (Ergebnis ins zuletzt gewählte Feld) */
+html[data-theme='dark'] .calc .keys .ins {
+  background: var(--y-acc);
+  color: var(--y-acc-ink);
+  border-color: var(--y-acc);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+}
+html[data-theme='dark'] .calc .keys .ins:disabled {
+  opacity: 0.4;
+  filter: saturate(0.4);
+  cursor: not-allowed;
+}
+html[data-theme='dark'] .calc .keys button.ins:not(:disabled):hover,
+html[data-theme='dark'] .calc .keys button.ins:not(:disabled):focus-visible {
+  background: var(--y-sel2);
+  color: var(--y-acc-ink);
+  border-color: var(--y-sel2);
+}
+html[data-theme='dark'] .calc .keys button.ins:disabled:hover {
+  background: var(--y-acc);
+}
+html[data-theme='dark'] .calc .keys button.ins {
+  white-space: nowrap;
+  padding-left: 0;
+  padding-right: 0;
+}
+@media (max-width: 560px) {
+  html[data-theme='dark'] .calc .keys button.ins {
+    font-size: 0.72rem;
+  }
+}

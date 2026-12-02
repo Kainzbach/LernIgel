@@ -197,7 +197,7 @@ function showData() {
     <div class="dtc"><h3>Mein Stand</h3><p>Ihr Stand liegt nur in diesem Browser auf Ihrem Gerät. Sichern Sie ihn als Datei, um ihn auf einem anderen Gerät zu laden oder nach dem Löschen der Browserdaten wiederherzustellen.</p>
     <div class="databox"><button class="rand" id="btn-export">Stand sichern</button><label class="linkbtn" for="file-import">Stand laden …</label><input type="file" id="file-import" accept="application/json,.json" hidden></div>
     <p class="datamsg" id="data-msg">${saveHint() ? 'Ihr Stand ist noch nicht gesichert.' : ''}</p><p class="dtn">Laden ersetzt den Stand auf diesem Gerät.</p></div>
-    <div class="dtc"><h3>Einstellungen</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-theme" aria-expanded="false">Darstellung</button><select id="sel-theme"><option value="auto">Automatisch</option><option value="dark">Y-Theme</option><option value="white">Y-Theme (Weiß)</option></select></div><p class="ex" id="ex-theme" hidden>Y-Theme, Y-Theme (Weiß) oder nach der Einstellung Ihres Geräts.</p></div></div></div>
+    <div class="dtc"><h3>Einstellungen</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-theme" aria-expanded="false">Darstellung</button><select id="sel-theme"><option value="auto">Automatisch</option><option value="dark">Y-Theme</option><option value="white">Y-Theme (Weiß)</option></select></div><p class="ex" id="ex-theme" hidden>Y-Theme, Y-Theme (Weiß) oder nach der Einstellung Ihres Geräts.</p></div><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-nav" aria-expanded="false">Navigation</button><select id="sel-nav"><option value="zurueck">Zurück</option><option value="pfad">Pfad</option></select></div><p class="ex" id="ex-nav" hidden>Zurück-Knopf oder Pfad. Mit dem Pfad springen Sie mit einem Klick auf jede Ebene darüber. Der Pfad erscheint nur am PC (ab 1000 px Breite), nicht in den Aufgaben.</p></div></div></div>
     <div class="dtc dtg" id="dt-term" ${settings.terminal ? '' : 'hidden'}><h3>Leos Terminal</h3><div class="dtl"><div class="dtr"><div class="h"><button type="button" class="nm" data-ex="ex-help" aria-expanded="false">Schema-Hilfe</button><button type="button" class="sw${settings.help ? ' on' : ''}" id="sw-help" role="switch" aria-checked="${!!settings.help}" aria-label="Schema-Hilfe"></button></div><p class="ex" id="ex-help" hidden>Zeigt in jeder Tabelle der Handelskalkulation den Knopf „Schema ausfüllen“. Er trägt die Bezeichnungen des Schemas ein, Vorzeichen und Beträge rechnen Sie selbst. Nur sinnvoll, wenn Sie das Schema schon können.</p></div></div></div>
     <p class="dtn">LernIgel Version ${VERSION}</p></div>`
   );
@@ -226,6 +226,12 @@ function showData() {
       btn.setAttribute('aria-expanded', !ex.hidden);
     })
   );
+  $('sel-nav').value = settings.nav === 'pfad' ? 'pfad' : 'zurueck';
+  $('sel-nav').addEventListener('change', e => {
+    settings.nav = e.target.value;
+    saveSettings();
+    route();
+  });
   $('sel-theme').value = settings.theme || 'auto';
   $('sel-theme').addEventListener('change', e => {
     settings.theme = e.target.value;
@@ -313,8 +319,43 @@ function igelSay(p) {
     '</span><span class="bubble"></span>';
   $('v-task').insertBefore(d, $('v-task').querySelector('main'));
 })();
+// Pfad (Einstellung „Navigation“): am PC ab 1000 px statt des Zurück-Knopfs, jede Ebene mit einem Klick erreichbar.
+// Der Zurück-Knopf bleibt im HTML und übernimmt unter 1000 px (CSS). Aufgabenseiten haben eine eigene Kopfzeile ohne Pfad.
+function crumbsHtml() {
+  const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const out = [['#/', 'Start']];
+  if (p[0] === 'daten') out.push(['#/daten', 'Meine Daten']);
+  let h = '#';
+  for (let i = 0; i < p.length && p[0] === 'ksk'; i++) {
+    h += '/' + p[i];
+    const s = p[i];
+    let lab = s;
+    if (i === 0) lab = 'KSK';
+    else if (i === 1) lab = s === 'handelskalkulation' ? 'Handelskalkulation' : s === 'kostenarten' ? 'Kostenarten' : s;
+    else if (i === 2) lab = s === 'lernen' ? 'Lernen' : s === 'ueben' ? 'Üben' : s;
+    else if (p[2] === 'lernen') {
+      if (i === 3 && s === 'schema' && p[4]) continue;
+      if (i === 3) lab = { einfuehrung: 'Einführung', schema: 'Schema', kennzahlen: 'Kennzahlen' }[s] || s;
+      if (i === 4 && p[3] === 'schema') lab = 'Schema ' + (LN_FORM[s] ? LN_FORM[s].name : s);
+      if (i === 4 && p[3] === 'kennzahlen') {
+        const k = LN_KZ.find(x => x.slug === s);
+        lab = k ? k.name : s;
+      }
+    } else if (p[2] === 'ueben' && i === 3) {
+      const a = areaOf(s);
+      if (a && a.parent) out.push([HKU + '/' + a.parent, 'Kennzahlen']);
+      lab = a ? a.name : s;
+    }
+    out.push([h, lab]);
+  }
+  return out
+    .map((c, i) => (i === out.length - 1 ? `<span aria-current="page">${esc(c[1])}</span>` : `<a href="${c[0]}">${esc(c[1])}</a>`))
+    .join('<i aria-hidden="true">›</i>');
+}
 const backLink = (href, text) =>
-  `<div class="nav-top"><a class="bar back" href="${href}"><span class="t">‹ ${text}</span></a></div>`;
+  `<div class="nav-top"><a class="bar back" href="${href}"><span class="t">‹ ${text}</span></a>` +
+  (settings.nav === 'pfad' ? `<nav class="crumbs" aria-label="Pfad">${crumbsHtml()}</nav>` : '') +
+  `</div>`;
 
 /* ---------- Namen der Aufgaben in Listen, Aufgabenkopf und Melden ---------- */
 const ZIEL = {

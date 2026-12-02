@@ -93,4 +93,10 @@ Rückmeldungen und Verbesserungsvorschläge sind willkommen, am besten als „Is
 
 ## Lizenz
 
-MIT-Lizenz, siehe `LICENSE`.
+Copyright (c) 2026 Kainzbach
+
+Ab Version 1.6.2 steht LernIgel unter der **GNU General Public License v3** (GPL v3), siehe `LICENSE`. Das gilt für alles im Repository: Code, Aufgaben, Texte, Leo, Bilder und Formelblätter. Sie dürfen LernIgel nutzen, verändern und weitergeben. Wer eine (veränderte) Fassung weitergibt, muss sie ebenfalls unter der GPL v3 mit Quellcode weitergeben und den Urheber nennen.
+
+Ausnahme: Die Schrift Rajdhani steht unter der SIL Open Font License, siehe `assets/fonts/OFL-Rajdhani.txt`.
+
+Versionen bis einschließlich 1.6.1 wurden unter der MIT-Lizenz veröffentlicht.

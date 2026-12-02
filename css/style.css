@@ -1369,8 +1369,16 @@ table.way td:first-child {
 .mel-btn.hide {
   display: none;
 }
+/* Bei offenem Rechner sitzt „Melden“ links neben ihm, nicht darüber (dort lag es über „Fertig“) */
 .calc.show ~ .mel-btn {
-  bottom: calc(var(--calc-h, 340px) + 28px);
+  bottom: 16px;
+  right: calc(270px + 28px);
+}
+@media (max-width: 560px) {
+  .calc.show ~ .mel-btn {
+    right: calc(200px + 22px);
+    bottom: 10px;
+  }
 }
 .dialog.mel {
   max-width: 640px;

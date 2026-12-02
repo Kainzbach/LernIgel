@@ -588,3 +588,8 @@ html[data-theme='dark'] .ln-t tr[data-k]:focus td {
 .ln-ov img { max-width: min(100%, 760px); max-height: 100%; width: auto; height: auto; border-radius: 6px; background: #fff; }
 .ln-ovx { position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; font-size: 1.3rem; background: #fff; color: #111; cursor: pointer; }
 .ln-fb { width: fit-content; max-width: 100%; box-sizing: border-box; margin-left: auto; margin-right: auto; align-items: center; }
+
+/* Schema drehen: Knopf rechts neben den Beispiel-Reitern */
+.ln-tabs .ln-flip {
+  margin-left: auto;
+}

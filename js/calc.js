@@ -105,6 +105,7 @@ window.addEventListener('resize', () => {
 $('btn-calc').addEventListener('click', () => setCalc(!$('calc').classList.contains('show')));
 $('calc-keys').addEventListener('click', e => {
   const b = e.target.closest('button');
+  if (b && b.id === 'calc-ins') return;
   if (b) {
     calcPress(b.dataset.k);
     $('calc').focus();
@@ -119,3 +120,63 @@ $('calc').addEventListener('keydown', e => {
   }
 });
 calcRender();
+
+// Ergebnis ins Feld: Der Rechner merkt sich das zuletzt gewählte Eingabefeld der Aufgabe.
+// „→ Feld“ setzt dort das Ergebnis ein (bei offener Rechnung wird sie zuerst ausgerechnet).
+let calcTarget = null,
+  calcSel = '';
+// Die Aufgabe zeichnet Felder bei Eingaben neu: Das Feld wird über seine Merkmale wiedergefunden
+const calcSelOf = el =>
+  el.id
+    ? '#' + CSS.escape(el.id)
+    : 'input' +
+      [...el.attributes]
+        .filter(a => a.name.startsWith('data-') || a.name === 'name')
+        .map(a => `[${a.name}="${CSS.escape(a.value)}"]`)
+        .join('');
+function calcFind() {
+  if (calcTarget && document.contains(calcTarget)) return calcTarget;
+  calcTarget = calcSel ? document.querySelector(calcSel) : null;
+  return calcTarget;
+}
+const calcIsField = el =>
+  !!el &&
+  el.tagName === 'INPUT' &&
+  !['checkbox', 'radio', 'file', 'button', 'submit', 'range', 'hidden'].includes(el.type) &&
+  !el.readOnly &&
+  !el.disabled &&
+  !el.closest('#calc, .overlay, #menu');
+function calcInsState() {
+  const t = calcFind();
+  const ok = !!(t && t.offsetParent && calcIsField(t));
+  $('calc-ins').disabled = !ok;
+}
+document.addEventListener('focusin', e => {
+  if (calcIsField(e.target)) {
+    calcTarget = e.target;
+    calcSel = calcSelOf(e.target);
+    calcInsState();
+  }
+});
+$('calc-ins').addEventListener('mousedown', e => e.preventDefault());
+$('calc-ins').addEventListener('click', () => {
+  calcInsState();
+  if ($('calc-ins').disabled) return;
+  let out = calc.expr;
+  if (!calc.fresh) {
+    const v = evalExpr(calc.expr);
+    if (v == null) {
+      $('calc-disp').textContent = 'Fehler';
+      return;
+    }
+    out = calcOut(v);
+  }
+  calcTarget.value = out;
+  calcTarget.dispatchEvent(new Event('input', { bubbles: true }));
+  calcTarget.dispatchEvent(new Event('change', { bubbles: true }));
+  const t = calcFind();
+  if (t) t.focus();
+  calcInsState();
+});
+// Beim Wechsel der Aufgabe kann das Feld verschwinden: Knopf dann wieder ausgrauen
+new MutationObserver(() => calcInsState()).observe(document.body, { childList: true, subtree: true });

@@ -1101,3 +1101,46 @@ body.is-menu.flat {
     margin-left: 70px;
   }
 }
+
+/* Pfad (Einstellung „Navigation“) – nur am PC ab 1000 px, darunter bleibt der Zurück-Knopf */
+.nav-top .crumbs {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .nav-top:has(.crumbs) .bar.back {
+    display: none;
+  }
+  .nav-top .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--y-line);
+    color: var(--y-dim);
+  }
+  html[data-theme='dark'] .nav-top .crumbs a {
+    background: none;
+    border: 0;
+    padding: 2px 4px;
+    color: var(--y-acc);
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  html[data-theme='dark'] .nav-top .crumbs a:hover {
+    text-decoration: underline;
+  }
+  .nav-top .crumbs i {
+    font-style: normal;
+    opacity: 0.6;
+  }
+  .nav-top .crumbs [aria-current] {
+    color: var(--y-ink);
+    padding: 2px 4px;
+  }
+}
