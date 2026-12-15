@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8><style>
+a{color:inherit}
+:root{{{THEME}}}
+
+@font-face{font-family:Rajdhani;font-weight:600;src:url({{FONTS}}/rajdhani-latin-600-normal.woff2)}
+@font-face{font-family:Rajdhani;font-weight:700;src:url({{FONTS}}/rajdhani-latin-700-normal.woff2)}
+@page{size:793.7px 1122.5px;margin:0}
+*{box-sizing:border-box}html,body{margin:0}
+body{width:793.7px;height:1122.5px;background:var(--bg);color:var(--text);font-family:Inter,sans-serif;font-size:10.5px;padding:30px 53px 0;position:relative}
+h1{font:700 34px Rajdhani;margin:0;color:var(--ink)}.sub{color:var(--muted);margin:4px 0 0;font-size:11px}
+.bar{width:96px;height:3px;background:var(--acc);margin:8px 0 12px}
+.Y{position:absolute;right:52px;top:28px;font:700 60px Rajdhani;color:var(--acc)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.t{background:var(--tile);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:10px 14px}
+.t h3{font:700 15px Rajdhani;color:var(--acc);margin:0 0 8px}
+.w{grid-column:1/3}
+.f{font:600 17px Rajdhani;color:var(--ink);margin:4px 0}.f sub{font-size:11px}
+.fr{vertical-align:middle;margin:0 4px;display:inline-flex;flex-direction:column;align-items:center}.fr .l{border-top:1.5px solid var(--ink);padding-top:1px;margin-top:1px}
+.tag{display:inline-block;background:var(--acc);color:var(--accink);font:700 9.5px Inter;padding:2px 6px;border-radius:2px;margin:6px 0 4px}
+.n{color:var(--text2);font-size:9.8px;line-height:1.4}
+.m{display:grid;grid-template-columns:104px 1fr 1fr;gap:4px;font-size:9.8px}
+.m div{padding:5px 7px;border-radius:6px;background:var(--field)}
+.m .h{background:none;font:700 12px Rajdhani;color:var(--acc);padding:2px 4px}
+.m .x{background:repeating-linear-gradient(45deg,var(--hatch) 0 6px,transparent 6px 12px);color:var(--axis);font-style:italic}
+.rt{display:inline-block;background:var(--acc);color:var(--accink);font:700 9px Inter;padding:1px 5px;border-radius:2px;margin-top:3px}.merke{margin-top:8px;padding:7px 10px;border:1px dashed var(--acc);border-radius:6px;font-size:10.5px;color:var(--ink)}.merke b{color:var(--acc)}.e td{padding:4px 6px 4px 0;vertical-align:top;font-size:9.8px}.e td:first-child{color:var(--ink);white-space:nowrap}.e b{color:var(--acc)}
+.cv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cv b{font:700 13px Rajdhani;color:var(--ink)}
+.leo{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.ft{position:absolute;left:53px;right:53px;bottom:22px;border-top:1px solid var(--line);padding-top:8px;color:var(--muted);font-size:9px;line-height:1.6}.ft b{color:var(--ink)}
+</style>
+<div class=Y>Y</div>
+<h1>Kostenarten – Formelübersicht</h1><p class=sub>Kostenarten · Einteilung, Gesamt- und Stückkosten auf einen Blick</p><div class=bar></div>
+<div class=g>
+<div class="t w"><h3>Einteilung der Kosten</h3><div class=m>
+<div class=h></div><div class=h>Variabel – ändern sich mit der Menge</div><div class=h>Fix – bleiben gleich <span class=rt>↓ immer Gemeinkosten</span></div>
+<div class=h>Einzelkosten<br><span style="font:400 9px Inter;color:var(--muted)">einer Ware direkt zurechenbar</span> <span class=rt>→ immer variabel</span></div><div>Wareneinsatz, Verpackung für einen Artikel, Vertreterprovision, Fracht einer Lieferung</div><div class=x>gibt es nicht</div>
+<div class=h>Gemeinkosten<br><span style="font:400 9px Inter;color:var(--muted)">für alle Waren gemeinsam</span></div><div>Treibstoff der Lieferwagen, Löhne für Aushilfen im Lager</div><div>Miete, Gehälter, Versicherungen, Abschreibungen, Zinsen</div>
+</div><div class=merke><b>Merke:</b> Einzelkosten sind <b>immer variabel</b>. Fixe Kosten sind <b>immer Gemeinkosten</b>. Nur Gemeinkosten können beides sein.</div></div>
+<div class=t><h3>Woran erkenne ich es?</h3><table class=e>
+<tr><td>„für einen Auftrag“, „pro Stück“</td><td>→ <b>Einzelkosten</b></td></tr>
+<tr><td>„für den ganzen Betrieb“</td><td>→ <b>Gemeinkosten</b></td></tr>
+<tr><td>„monatlich“, „pauschal“</td><td>→ <b>fix</b></td></tr>
+<tr><td>„steigt mit der Menge“</td><td>→ <b>variabel</b></td></tr><tr><td>„fällt immer an, auch ohne Verkauf“</td><td>→ <b>fix</b></td></tr></table></div>
+<div class=t><h3>Weitere Formeln</h3>
+<div class=f>Abschreibung = <span class="fr"><span>Anschaffungswert</span><span class="l">Nutzungsdauer</span></span></div><span class=tag>Nutzungsdauer laut AfA-Tabelle</span>
+<div class=f>Wareneinsatz = Menge × EP</div><p class=n>Verkaufte Menge, bewertet zum Einkaufspreis (EP).</p></div>
+<div class=t><h3>Gesamtkosten</h3>
+<div class=f>K = K<sub>f</sub> + K<sub>v</sub></div><div class=f>K<sub>v</sub> = k<sub>v</sub> × Menge</div>
+<span class=tag>Kf bleibt bei jeder Menge gleich</span><p class=n>Beispiel: Miete 500 €, Bezugspreis 15 €, 200 Stück → K = 500 + 3.000 = 3.500 €</p></div>
+<div class=t><h3>Stückkosten (pro Stück)</h3>
+<div class=f>k<sub>f</sub> = <span class="fr"><span>K<sub>f</sub></span><span class="l">Menge</span></span> &nbsp; k<sub>v</sub> = <span class="fr"><span>K<sub>v</sub></span><span class="l">Menge</span></span></div>
+<div class=f>k = <span class="fr"><span>K</span><span class="l">Menge</span></span> = k<sub>f</sub> + k<sub>v</sub></div><p class=n>200 Stück → kf = 2,50 €, kv = 15 €, k = 17,50 €</p></div>
+<div class="t w"><h3>Kostenverläufe</h3><div class=cv>
+<div><b>K<sub>f</sub> – fix gesamt</b><svg viewBox="0 0 120 66" width="130" height="58"><path d="M14 4V58H118" style="stroke:var(--axis)" stroke-width="1.2" fill="none"/><path d="M14 28H114" style="stroke:var(--acc)" stroke-width="2.5" fill="none"/><text x="116" y="66" font-size="8" style="fill:var(--muted)" text-anchor="end">Menge</text></svg><p class=n>bleibt gleich</p></div>
+<div><b>K<sub>v</sub> – variabel gesamt</b><svg viewBox="0 0 120 66" width="130" height="58"><path d="M14 4V58H118" style="stroke:var(--axis)" stroke-width="1.2" fill="none"/><path d="M14 58L114 10" style="stroke:var(--acc)" stroke-width="2.5" fill="none"/><text x="116" y="66" font-size="8" style="fill:var(--muted)" text-anchor="end">Menge</text></svg><p class=n>steigt proportional</p></div>
+<div><b>k<sub>f</sub> – fix pro Stück</b><svg viewBox="0 0 120 66" width="130" height="58"><path d="M14 4V58H118" style="stroke:var(--axis)" stroke-width="1.2" fill="none"/><path d="M22 6C30 40 50 50 114 54" style="stroke:var(--acc)" stroke-width="2.5" fill="none"/><text x="116" y="66" font-size="8" style="fill:var(--muted)" text-anchor="end">Menge</text></svg><p class=n>sinkt: Fixkostendegression</p></div>
+<div><b>k<sub>v</sub> – variabel pro Stück</b><svg viewBox="0 0 120 66" width="130" height="58"><path d="M14 4V58H118" style="stroke:var(--axis)" stroke-width="1.2" fill="none"/><path d="M14 34H114" style="stroke:var(--acc)" stroke-width="2.5" fill="none"/><text x="116" y="66" font-size="8" style="fill:var(--muted)" text-anchor="end">Menge</text></svg><p class=n>bleibt gleich</p></div></div></div>
+<div class="t w"><div class=leo><div><h3 style="font-size:20px;margin:0">Lernen wir weiter!</h3><p class=n>Scanne den Code und übe auf <a href="https://lernigel.de">lernigel.de</a></p><p style="color:var(--acc);font-size:10.5px">Ich freue mich auf dich!</p></div>
+<img style="height:104px;margin:-18px 0 -18px" src="{{LEO}}" ><div style="background:#fff;border-radius:7px;padding:6px"><a href="https://lernigel.de">{{QR}}</a></div></div></div>
+</div>
+<div class=ft><b>Kf</b> fixe Kosten · <b>Kv</b> variable Kosten · <b>K</b> Gesamtkosten · <b>kf / kv / k</b> dieselben pro Stück · <b>EP</b> Einkaufspreis<br><a href="https://lernigel.de">lernigel.de</a> · Fehler entdeckt? Bitte melden an <a href="mailto:lernigel@kainzbach.com" style="text-decoration:none">lernigel@kainzbach.com</a></div>

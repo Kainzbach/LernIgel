@@ -60,6 +60,14 @@ Insgesamt **110 feste Aufgaben**. Zu jedem Bereich und jeder Kennzahl gibt es au
 
 ### Kostenarten
 
+**Lernen**
+
+| Seite | Inhalt |
+|---|---|
+| Einführung | Das Eiscafé Frozoni als Beispiel, die zwei Fragen (Wem gehören die Kosten? Was passiert bei mehr Menge?), die vier Kostenarten und woran man sie in einer Aufgabe erkennt |
+| Einteilung der Kosten | Reiter **Einzel- und Gemeinkosten**, **Fix und variabel** und **Zusammenhang**: Erklärungen in einfacher Sprache, Beispiele mit Erklärung zu jeder Zeile, dazu Wareneinsatz, Abschreibung und Sprungkosten |
+| Stück- und Gesamtkosten | Das Beispiel Motorenöl als Tabelle und in zwei Diagrammen, die sechs Kosten (Kf, Kv, K, kf, kv, k) mit Formel, Rechnung und Verlauf, die Fixkostendegression. Im Reiter **Formelblatt**: alles auf einer Seite zum Speichern oder Drucken |
+
 **Üben:** 10 Aufgaben mit je 10 Beispielen. Zu jedem Beispiel zwei Entscheidungen: **variabel oder fix** und **Einzel- oder Gemeinkosten**. Jedes Beispiel ist so formuliert, dass sich die Antwort aus dem Text ablesen lässt.
 
 ## So funktioniert das Üben
@@ -167,6 +175,10 @@ Eine KI kann Fehler machen. Falsche Aufgaben oder Lösungen können Sie über �
 
 Ein **weiteres Theme** ist ein weiterer Farbblock nach dem Muster von `css/y-white.css`.
 
+**Lernseiten** sehen in allen Themen gleich aus: dieselbe Hülle (Überschrift, Kästen, Reiter, Aufklappliste, Erklärung beim Darüberfahren, Leo, Fehler-Hinweis). Braucht ein Thema etwas Eigenes, kommt es als Baustein dazu, der danach allen Themen zur Verfügung steht (zum Beispiel `js/baustein_diagramm.js`).
+
+**Formelblätter:** Das Formelblatt Kostenarten entsteht aus der Vorlage `vorlagen/formelblatt-kostenarten.html`. `python3 vorlagen/formelblatt_kostenarten.py` erzeugt beide Fassungen (PDF und Vorschau) in `assets/`. In der Einzeldatei zeigen die Formelblatt-Links auf lernigel.de.
+
 **Ablauf und Darstellung**
 
 | Datei | Zweck |
@@ -177,6 +189,8 @@ Ein **weiteres Theme** ist ein weiterer Farbblock nach dem Muster von `css/y-whi
 | `js/calc.js` | Taschenrechner und „→ Feld“ |
 | `js/evaluate.js` | Auswertung und Punkte |
 | `js/lernen.js` | Handelskalkulation › Lernen |
+| `js/ka_lernen.js` | Kostenarten › Lernen |
+| `js/baustein_diagramm.js` | Baustein „Diagramm“ für Lernseiten (Koordinatensystem in den Farben des Themes) |
 | `js/neuigkeiten.js` | Fenster „Neu in Version …“ (pro Version ein Eintrag) |
 | `js/melden.js` | Knopf und Fenster „Melden“ |
 | `js/hintergrund.js` | feste Hintergrundhöhe auf Touch-Geräten |

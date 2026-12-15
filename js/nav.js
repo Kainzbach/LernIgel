@@ -333,7 +333,12 @@ function crumbsHtml() {
     if (i === 0) lab = 'KSK';
     else if (i === 1) lab = s === 'handelskalkulation' ? 'Handelskalkulation' : s === 'kostenarten' ? 'Kostenarten' : s;
     else if (i === 2) lab = s === 'lernen' ? 'Lernen' : s === 'ueben' ? 'Üben' : s;
-    else if (p[2] === 'lernen') {
+    else if (p[2] === 'lernen' && p[1] === 'kostenarten') {
+      if (i === 3 && s === 'einteilung' && p[4]) continue;
+      if (i === 3) lab = { einfuehrung: 'Einführung', einteilung: 'Einteilung der Kosten', stueckkosten: 'Stück- und Gesamtkosten' }[s] || s;
+      if (i === 4 && p[3] === 'einteilung') lab = 'Einteilung: ' + ((KA_TABS.find(t => t[0] === s) || [0, s])[1]);
+      if (i === 4 && p[3] === 'stueckkosten') lab = (KA_ST.find(x => x.slug === s) || { name: s }).name;
+    } else if (p[2] === 'lernen') {
       if (i === 3 && s === 'schema' && p[4]) continue;
       if (i === 3) lab = { einfuehrung: 'Einführung', schema: 'Schema', kennzahlen: 'Kennzahlen' }[s] || s;
       if (i === 4 && p[3] === 'schema') lab = 'Schema ' + (LN_FORM[s] ? LN_FORM[s].name : s);

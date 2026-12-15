@@ -640,6 +640,7 @@ document.addEventListener('click', ev => {
   }
 });
 function lnShowBub(row, pin) {
+  if (row.dataset.kx) return kaShowBub(row);
   const bub = $('ln-bub');
   if (!bub) return;
   const form = lnState.form;

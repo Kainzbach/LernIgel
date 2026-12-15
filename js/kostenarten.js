@@ -191,11 +191,37 @@ $('ka-back').addEventListener('click', () => {
   location.hash = KAU;
 });
 // Menüs: Thema Kostenarten
+let kaOpen = '';
+function kaMenuHtml() {
+  const l1 = (key, icon, label, sub) =>
+    `<div class="orow"><span class="orb">${orbSvg(icon)}</span><button type="button" class="bar l1${kaOpen === key ? ' sel' : ''}" data-open="${key}" aria-expanded="${kaOpen === key}"><span class="t">${label}</span><span class="ar">${kaOpen === key ? '▾' : '▸'}</span></button></div>${kaOpen === key ? sub : ''}`;
+  const lern =
+    '<div class="grp" style="--lb:25px">' +
+    l2link(KAB + '/lernen/einfuehrung', 'Einführung') +
+    l2link(KAB + '/lernen/einteilung/ez', 'Einteilung der Kosten') +
+    l2link(KAB + '/lernen/stueckkosten', 'Stück- und Gesamtkosten') +
+    '</div>';
+  const ueb = '<div class="grp" style="--lb:25px">' + l2link(KAU, 'Kosten zuordnen', done(KA_TASKS.map(t => t.id))) + '</div>';
+  return `${backLink('#/ksk', 'Thema')}${mhead('Kostenarten')}<div class="acc">${l1('lernen', 'bulb', 'Lernen', lern)}${l1('ueben', 'book', 'Üben', ueb)}</div>${saveHint()}`;
+}
+function showKaMenu() {
+  showMenu(kaMenuHtml());
+  $('menu').querySelectorAll('[data-open]').forEach(b =>
+    b.addEventListener('click', () => {
+      kaOpen = kaOpen === b.dataset.open ? '' : b.dataset.open;
+      const y = window.scrollY;
+      showKaMenu();
+      window.scrollTo(0, y);
+    })
+  );
+}
 function showKostenarten(parts) {
   if (parts.length === 2) {
-    showMenu(
-      `${backLink('#/ksk', 'Thema')}${mhead('Kostenarten')}${orbMenu([{ href: KAU, icon: 'book', label: 'Üben' }])}${saveHint()}`
-    );
+    showKaMenu();
+    return;
+  }
+  if (parts[2] === 'lernen') {
+    showKaLernen(parts);
     return;
   }
   if (parts[2] !== 'ueben' || parts.length > 4) {
