@@ -3,7 +3,7 @@
    Der Knopf „Melden“ steht unten rechts auf jeder Seite. Die Angaben zur Seite und zur Aufgabe werden automatisch
    eingetragen. Nichts wird von der Seite aus gesendet, erst der Klick auf Mail, GitHub oder Kopieren gibt es weiter.
    ===================================================================== */
-const MEL_MAIL = ['support', 'lernigel.de'].join('@'); // zerlegt, damit Programme die Adresse nicht einfach auslesen
+const MEL_MAIL = ['lernigel', 'kainzbach.com'].join('@'); // zerlegt, damit Programme die Adresse nicht einfach auslesen
 const MEL_LETTERS = 'ACEFHJKMNPRTUVWXY'; // ohne Buchstaben, die wie Zahlen aussehen
 const MEL_MAXTEXT = 1000;
 const MEL_MAXMAIL = 1900; // längere Mail-Links öffnen manche Programme nicht
