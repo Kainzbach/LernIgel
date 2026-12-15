@@ -5,6 +5,16 @@
 const NEU_KEY = 'ksk-lernigel-version';
 const NEUES = [
   {
+    v: '1.7.0',
+    punkte: [
+      'Neu: Kostenarten › Lernen mit Einführung, Einteilung der Kosten sowie Stück- und Gesamtkosten.',
+      'Zu jedem Beispiel gibt es eine Erklärung, dazu Diagramme und das Motorenöl-Beispiel.',
+      'Neues Formelblatt für die Kostenarten zum Speichern und Drucken.',
+      'Bei einigen Kostenarten-Übungen steht jetzt dabei, womit die Kosten steigen.',
+      'Meldungen gehen jetzt an lernigel@kainzbach.com.'
+    ]
+  },
+  {
     v: '1.6.2',
     punkte: [
       'Lernen › Schema: Mit „⇅ Drehen“ sehen Sie das Schema von beiden Seiten. Rückwärts beginnt jetzt oben beim Listenverkaufspreis.',

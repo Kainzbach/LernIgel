@@ -81,8 +81,8 @@ function kaIntroHtml() {
       [
         ['„für eine einzelne Ware“, „für einen bestimmten Auftrag“, „pro Stück“, „auf Wunsch eines Kunden“', 'Einzelkosten'],
         ['„für den ganzen Betrieb“, „für die Verwaltung“, „für alle Waren“, „allgemein“', 'Gemeinkosten'],
-        ['„monatlich“, „jährlich“, „pauschal“, „fällt auch an, wenn nichts verkauft wird“', 'fixe Kosten'],
-        ['„steigt mit der Menge“, „zusätzlich benötigt“, „je verkauftem Stück“, „Verbrauch“', 'variable Kosten']
+        ['„monatlich“, „jährlich“, „pauschal“, „fällt auch an, wenn nichts verkauft wird“, „läuft durchgehend, Tag und Nacht“', 'fixe Kosten'],
+        ['„steigt mit der Menge“, „zusätzlich benötigt“, „je verkauftem Stück“, „Verbrauch“, „wird nur bei Bedarf eingeschaltet“', 'variable Kosten']
       ]
     ) +
     `</div><div class="ln-row"><a class="ln-btn" href="${kaLnBase()}/einteilung/ez" data-ln="go">Weiter: Einteilung der Kosten →</a></div><p class="ln-fehler">${fehlerHinweisHtml()}</p></div>`

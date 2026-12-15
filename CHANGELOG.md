@@ -1,5 +1,21 @@
 # Änderungen
 
+## 1.7.0 (2026-12-15)
+
+Neu:
+
+- Kostenarten › Lernen mit drei Seiten: Einführung (Eiscafé Frozoni, die zwei Fragen, die vier Kostenarten), Einteilung der Kosten (Einzel- und Gemeinkosten, fix und variabel, Zusammenhang) und Stück- und Gesamtkosten (Motorenöl-Beispiel, Diagramme, Fixkostendegression)
+- Erklärung zu jeder Beispielzeile beim Darüberfahren oder Antippen, dazu „Gut zu wissen“ zu Wareneinsatz, Abschreibung und Sprungkosten
+- Formelblatt Kostenarten in beiden Versionen, mit Vorschau, Vergrößern, Speichern und Drucken
+- Kostenarten-Menü mit Lernen und Üben, aufgebaut wie bei der Handelskalkulation
+
+Geändert:
+
+- Meldungen gehen an lernigel@kainzbach.com, auch auf den Formelblättern
+- Kostenarten üben: Acht Beispiele nennen jetzt, womit die Kosten steigen, damit „variabel“ eindeutig aus dem Text hervorgeht
+- Einzeldatei: Die Formelblätter werden von lernigel.de geladen
+- README überarbeitet
+
 ## 1.6.2 (2026-12-02)
 
 Neu:

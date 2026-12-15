@@ -2,7 +2,7 @@
 
 **Kostenlose Lernplattform für die kaufmännische Ausbildung.** Lernen, üben, nachschlagen – direkt im Browser, ohne Konto und ohne Server.
 
-**Live:** https://lernigel.de · **Version:** 1.6.2 (siehe [`CHANGELOG.md`](CHANGELOG.md)) · **Lizenz:** GPL v3
+**Live:** https://lernigel.de · **Version:** 1.7.0 (siehe [`CHANGELOG.md`](CHANGELOG.md)) · **Lizenz:** GPL v3
 
 Aktuelles Fach: **Kaufmännische Steuerung und Kontrolle (KSK)** mit den Themen **Handelskalkulation** und **Kostenarten**.
 
